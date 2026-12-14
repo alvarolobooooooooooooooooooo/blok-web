@@ -58,9 +58,9 @@ a { color: inherit; }
   background: rgba(10, 10, 10, .72); color: var(--sobre-negro); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); pointer-events: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .18); transition: background .4s; }
 .marca { display: flex; align-items: center; gap: var(--e-3); font-weight: 600; font-size: var(--t-20); text-decoration: none; min-height: 44px; }
-.marca-icono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sobre-negro); color: var(--negro); }
-.marca-icono .ic { width: 22px; height: 22px; }
-.marca-icono .ic path:last-child { stroke: #1a9a00; }
+/* el logo de BloK, igual que el ícono de la app: cuadrado negro de esquinas redondeadas, escudo verde relleno y ✓ calado */
+.marca-icono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #000; color: var(--verde); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.marca-icono .ic { width: 24px; height: 24px; }
 .menu { display: none; gap: var(--e-6); font-size: var(--t-14); }
 .menu a { text-decoration: none; color: var(--sobre-negro-2); min-height: 44px; display: inline-flex; align-items: center; transition: color .2s; }
 .menu a:hover { color: var(--sobre-negro); }

@@ -236,26 +236,27 @@ section[id], #app { scroll-margin-top: 96px; }
 .kit-lista strong { display: block; }
 .kit-lista span { color: var(--tinta-2); font-size: var(--t-14); }
 
-/* planes: primero la comparación (tarjeta negra, barras que crecen al verlas), después los tres planes */
+/* planes: primero la comparación (tarjeta negra: comprar 3 cámaras contra BloK con 3), después los tres planes */
 .comparar { margin-top: var(--e-12); border-radius: var(--c-48); background: var(--negro); color: var(--sobre-negro); padding: var(--e-12) var(--e-6); display: grid; gap: var(--e-8); }
 @media (min-width: 900px) { .comparar { padding: var(--e-16); } }
-.barras { display: grid; gap: var(--e-8); }
-/* las dos pistas miden lo mismo (la escala es la misma): en celular la cifra va debajo; en computadora, en una
-   columna de ancho fijo a la derecha */
-.barra { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); align-items: end; }
-.barra-nombre { margin: 0; font-size: var(--t-16); color: var(--sobre-negro-2); }
-.barra-pista { height: 20px; border-radius: var(--pildora); background: rgba(255, 255, 255, .08); overflow: hidden; }
-.barra-relleno { display: block; height: 100%; width: var(--largo); border-radius: inherit; background: #6b6b6b; transition: width 1.6s var(--sale) .25s; }
-.js .comparar:not(.visto) .barra-relleno { width: 0; }
-.barra-valor { margin: 0; font-size: clamp(var(--t-32), 4.4vw, var(--t-56)); font-weight: 500; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comparar-titulo { margin: 0; font-size: var(--t-20); font-weight: 600; letter-spacing: -.01em; }
+/* en celular una caja debajo de la otra; en computadora lado a lado, con una línea en medio */
+.comparar-cifras { display: grid; grid-template-columns: minmax(0, 1fr); }
+.comparar-caja { display: grid; gap: var(--e-3); align-content: start; padding: var(--e-6) 0; }
+.comparar-caja:first-child { padding-top: 0; }
+.comparar-caja + .comparar-caja { border-top: 1px solid rgba(255, 255, 255, .12); padding-bottom: 0; }
 @media (min-width: 720px) {
-  .barra { grid-template-columns: minmax(0, 1fr) clamp(170px, 17vw, 240px); column-gap: var(--e-6); }
-  .barra-nombre, .barra-pista { grid-column: 1; }
-  .barra-valor { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+  .comparar-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparar-caja { padding: 0 var(--e-8) 0 0; }
+  .comparar-caja + .comparar-caja { border-top: 0; border-left: 1px solid rgba(255, 255, 255, .12); padding: 0 0 0 var(--e-8); }
 }
-.barra--blok .barra-nombre { color: var(--sobre-negro); font-weight: 600; }
-.barra--blok .barra-relleno { background: var(--verde); box-shadow: 0 0 16px rgba(46, 217, 1, .6); }
-.barra--blok .barra-valor { color: var(--verde); }
+.comparar-nombre { margin: 0; font-size: var(--t-16); color: var(--sobre-negro-2); }
+.comparar-valor { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; font-size: clamp(var(--t-40), 5.4vw, var(--t-72)); font-weight: 500; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comparar-valor small { font-size: max(var(--t-16), .3em); font-weight: 500; letter-spacing: 0; color: var(--sobre-negro-2); }
+.comparar-detalle { margin: 0; color: var(--sobre-negro-2); }
+.comparar-caja--blok .comparar-nombre { color: var(--sobre-negro); font-weight: 600; }
+.comparar-caja--blok .comparar-valor { color: var(--verde); text-shadow: 0 0 18px rgba(46, 217, 1, .45); }
+.comparar-caja--blok .comparar-valor small { text-shadow: none; }
 .comparar-frase { margin: 0; font-size: clamp(var(--t-24), 3.4vw, var(--t-40)); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; max-width: 22ch; }
 .comparar-frase .esp { font-family: var(--especial); font-style: italic; font-weight: 400; letter-spacing: -.01em; color: var(--verde); text-shadow: 0 0 14px rgba(46, 217, 1, .5); }
 .comparar-fuente { margin: 0; padding-top: var(--e-6); border-top: 1px solid rgba(255, 255, 255, .12); font-size: var(--t-14); color: var(--sobre-negro-2); max-width: 80ch; }

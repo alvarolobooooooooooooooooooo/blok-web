@@ -217,9 +217,6 @@
   if (escena) {
     const pantallas = $$('.pantalla img', escena);
     const aviso = $('#aviso-heroe');
-    const dedo = $('#dedo');
-    // Dónde están los botones en las capturas (fracción del ancho y del alto de la captura; medido al capturar)
-    const BOTON = { apagar: [0.86, 0.542] };
     let enPantalla = true;
     new IntersectionObserver(([e]) => { enPantalla = e.isIntersecting; }).observe(escena);
 
@@ -261,37 +258,6 @@
       await espera(ms);
       while (!enPantalla || document.hidden) await espera(400);
     };
-    // Dónde tocar, en el plano de la pantalla (medidas sin el giro 3D): la captura va pegada abajo
-    const punto = ([fx, fy]) => {
-      const img = $('.pantalla img', escena);
-      const arriba = img.parentElement.clientHeight - img.offsetHeight;
-      return [fx * img.offsetWidth, arriba + fy * img.offsetHeight];
-    };
-    const ponerDedo = ([x, y]) => {
-      dedo.style.transition = 'none';
-      dedo.style.left = `${x}px`;
-      dedo.style.top = `${y}px`;
-      void dedo.offsetWidth;
-      dedo.style.transition = '';
-    };
-    // El dedo entra desde abajo a la derecha, presiona y se va
-    const tocar = async (boton) => {
-      const [x, y] = punto(boton);
-      ponerDedo([x + 70, y + 160]);
-      dedo.classList.add('visible');
-      await espera(60);
-      dedo.style.left = `${x}px`;
-      dedo.style.top = `${y}px`;
-      await espera(950);
-      dedo.classList.add('toca');
-      await espera(190);
-      dedo.classList.remove('toca');
-    };
-    const soltar = async () => {
-      await espera(350);
-      dedo.classList.remove('visible');
-    };
-
     (async () => {
       for (let vuelta = 0; ; vuelta++) {
         if (vuelta) mostrar('inicio');
@@ -299,19 +265,16 @@
         // La cámara ve a alguien: pita y espera una cara de la familia
         mostrar('aviso');
         await turno(2400);
-        // No la reconoce: suena la sirena y te llega el aviso
-        escena.classList.add('tiembla');
+        // No la reconoce: suena la sirena (una luz roja late detrás del teléfono) y te llega el aviso
         mostrar('alerta');
+        escena.classList.add('sirena');
         await espera(350);
         aviso.classList.add('visible');
-        await espera(1000);
-        escena.classList.remove('tiembla');
-        await turno(1800);
-        // La apagas desde el celular y vuelve a vigilar
-        await tocar(BOTON.apagar);
+        await turno(3600);
+        // La apagas desde el celular: se va la luz roja y vuelve a vigilar
         aviso.classList.remove('visible');
+        escena.classList.remove('sirena');
         mostrar('revisada');
-        await soltar();
         await turno(2600);
       }
     })();

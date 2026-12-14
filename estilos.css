@@ -179,6 +179,11 @@ section[id], #app { scroll-margin-top: 96px; }
 @media (min-width: 980px) { .momento { min-height: 78vh; } }
 .momento .telefono { width: min(280px, 72vw); margin: 0 auto; }
 .momento .telefono .pantalla img { opacity: 1; transform: none; }
+/* en celular y tablet cada paso trae su teléfono: aire y una línea fina antes del siguiente, para que
+   el «02» no quede pegado debajo del teléfono del «01» */
+@media (max-width: 979.98px) {
+  .momento + .momento { margin-top: var(--e-16); padding-top: var(--e-16); border-top: 1px solid var(--linea); }
+}
 /* rótulo de cada momento: número oscuro + nombre, sin pill (mismo estilo que los antetítulos) */
 .momento-paso { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: var(--t-14); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
 .momento-paso b { color: var(--tinta); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; }

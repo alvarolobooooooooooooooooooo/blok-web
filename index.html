@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloK — Una cámara que conoce a tu familia</title>
+<meta name="claude:search" content="Página de venta de BloK, cámaras de seguridad que reconocen la cara de la familia y avisan al celular si llega un extraño. Se baja por la página y un teléfono muestra la app real: vigilando, «¿Eres tú?», la alerta roja con la sirena, la familia, el historial y la ayuda paso a paso. Tiene los planes con sus precios en lempiras y una comparación con lo que cuesta una cámara profesional. Diseño negro, gris claro y verde neón, como una landing de producto.">
+
+<meta name="description" content="Cámaras que reconocen la cara de tu familia. Si llega alguien que no conocen, suena la sirena y te avisan al celular, estés donde estés. Desde L 599 al mes.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="BloK — Una cámara que conoce a tu familia">
+<meta property="og:description" content="Si llega alguien que no es de tu familia, suena la sirena y te avisa al celular. Nosotros la instalamos. Desde L 599 al mes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alvarolobooooooooooooooooooo.github.io/blok-web/">
+<meta property="og:image" content="https://alvarolobooooooooooooooooooo.github.io/blok-web/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css?v=1">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- Íconos (un solo juego: Lucide, trazo 2, puntas redondas — el mismo de la app) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-mensaje" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-celular" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  </defs>
+</svg>
+
+<header class="cabecera">
+  <div class="envoltura">
+    <a class="marca" href="#inicio" aria-label="BloK, inicio">
+      <span class="marca-icono"><svg class="ic"><use href="#i-escudo"/></svg></span>BloK
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#la-app">La app</a>
+      <a href="#que-trae">Qué trae</a>
+      <a href="#planes">Planes</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="boton boton--verde" href="#pedir" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- ══ HÉROE ══ -->
+  <section class="heroe" aria-labelledby="titular">
+    <div class="envoltura">
+      <div>
+        <h1 class="titular" id="titular" data-escribe>Una cámara que conoce <span class="esp">a tu familia.</span></h1>
+        <p class="bajada revela" style="--retraso:.9s">Cuando llegan los tuyos, no pasa nada. Si llega alguien que no conoce, suena la sirena y te avisa al celular, estés donde estés.</p>
+        <div class="acciones revela" style="--retraso:1.05s">
+          <a class="boton boton--verde" href="#pedir" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+          <a class="enlace" href="#como-funciona">Mira cómo funciona<svg class="ic"><use href="#i-flecha"/></svg></a>
+        </div>
+      </div>
+
+      <!-- la app de verdad, contando su propia historia: vigila → ve a alguien → no lo conoce (sirena y aviso) → la apagas → vigila -->
+      <div class="escena" id="escena" aria-label="Así se ve la app: la cámara vigila, ve a alguien que no conoce, suena la sirena, te avisa y la apagas desde el celular">
+        <div class="telefono" id="telefono-heroe">
+          <div class="pantalla">
+            <img class="activa" data-p="inicio" src="capturas/inicio-claro.webp?v=1" alt="La app BloK: la cámara está vigilando y se ve quién llegó hoy" width="393" height="793">
+            <img data-p="aviso" src="capturas/aviso-claro.webp?v=1" alt="La app pregunta: ¿Eres tú? La cámara vio a alguien y espera reconocer una cara de la familia" width="393" height="793" loading="lazy">
+            <img data-p="alerta" src="capturas/alerta-claro.webp?v=1" alt="La app en rojo: Persona desconocida, la sirena está sonando, con los botones para apagarla y para llamar" width="393" height="793" loading="lazy">
+            <img data-p="revisada" src="capturas/inicio-revisada-claro.webp?v=1" alt="La app de nuevo vigilando, con la alerta ya revisada" width="393" height="793" loading="lazy">
+            <div class="aviso" id="aviso-heroe" role="presentation">
+              <span class="aviso-icono"><svg class="ic"><use href="#i-escudo"/></svg></span>
+              <span class="aviso-cuerpo"><span class="aviso-arriba"><strong>⚠️ Persona desconocida</strong><small>ahora</small></span><p>Casa · 9:53 p. m. La cámara no la reconoce. Toca para ver la foto y llamar a la caseta o al 911.</p></span>
+            </div>
+            <div class="dedo" id="dedo" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ DATOS (todos salen del programa de BloK) ══ -->
+  <section class="datos" aria-label="BloK en números">
+    <div class="envoltura">
+      <ul>
+        <li class="revela"><span class="cifra"><span data-cuenta="24">24</span><small>h</small></span><p>vigilando tu casa, de día y de noche</p></li>
+        <li class="revela" style="--retraso:.08s"><span class="cifra"><span data-cuenta="10">10</span><small>s</small></span><p>para que te reconozca antes de que suene la sirena</p></li>
+        <li class="revela" style="--retraso:.16s"><span class="cifra"><span data-cuenta="1">1</span><small>toque</small></span><p>para llamar a la caseta o al 911</p></li>
+        <li class="revela" style="--retraso:.24s"><span class="cifra" data-cuenta="30">30</span><p>últimos eventos guardados: quién llegó y a qué hora</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══ CÓMO FUNCIONA ══ -->
+  <section class="seccion" id="como-funciona" aria-labelledby="t-como">
+    <div class="envoltura">
+      <p class="antetitulo">Cómo funciona</p>
+      <h2 class="titulo-seccion" id="t-como" data-escribe>Tres pasos y tu casa <span class="esp">ya está cuidada.</span></h2>
+      <ol class="pasos">
+        <li class="paso revela">
+          <span class="paso-num" aria-hidden="true">1</span>
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span>
+          <h3>Nosotros la instalamos</h3>
+          <p>Vamos a tu casa, ponemos la cámara y la dejamos vigilando. Tú no tienes que configurar nada.</p>
+        </li>
+        <li class="paso revela" style="--retraso:.1s">
+          <span class="paso-num" aria-hidden="true">2</span>
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></span>
+          <h3>Le presentas a tu familia</h3>
+          <p>Con tu celular escaneas la cara de cada persona de la casa. Así la cámara aprende quién es de la familia.</p>
+        </li>
+        <li class="paso revela" style="--retraso:.2s">
+          <span class="paso-num" aria-hidden="true">3</span>
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg></span>
+          <h3>Si llega un extraño, te avisa</h3>
+          <p>Suena la sirena y te llega un aviso al celular, aunque estés lejos de la casa.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ══ LA APP (el teléfono se queda; la pantalla cambia al bajar) ══ -->
+  <section class="seccion" id="la-app" aria-labelledby="t-app" style="padding-top:0">
+    <div class="envoltura">
+      <p class="antetitulo">La app</p>
+      <h2 class="titulo-seccion" id="t-app" data-escribe>Toda tu casa, <span class="esp">en tu bolsillo.</span></h2>
+      <p class="texto-seccion">Así se ve la app de verdad. Se instala desde el navegador y queda en tu pantalla de inicio como cualquier app.</p>
+      <div class="recorrido">
+        <div class="recorrido-fijo" aria-hidden="true">
+          <div class="telefono"><div class="pantalla" id="pantalla-recorrido">
+            <img class="activa" data-p="inicio" src="capturas/inicio-claro.webp?v=1" alt="" width="393" height="793">
+            <img data-p="aviso" src="capturas/aviso-claro.webp?v=1" alt="" width="393" height="793" loading="lazy">
+            <img data-p="alerta" src="capturas/alerta-claro.webp?v=1" alt="" width="393" height="793" loading="lazy">
+            <img data-p="familia" src="capturas/familia-claro.webp?v=1" alt="" width="393" height="793" loading="lazy">
+            <img data-p="historial" src="capturas/historial-claro.webp?v=1" alt="" width="393" height="793" loading="lazy">
+            <img data-p="ayuda" src="capturas/ayuda-tema2-claro.webp?v=1" alt="" width="393" height="793" loading="lazy">
+          </div></div>
+        </div>
+        <div>
+          <article class="momento" data-p="inicio">
+            <p class="momento-paso"><b>01</b>Inicio</p>
+            <h3>Todo en una pantalla</h3>
+            <p>Abres BloK y ves si tu cámara está vigilando y quién llegó hoy. Si la ves en verde, todo está bien.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/inicio-claro.webp?v=1" alt="Pantalla de inicio: la cámara vigilando y los últimos que llegaron" width="393" height="793" loading="lazy"></div></div>
+          </article>
+          <article class="momento" data-p="aviso">
+            <p class="momento-paso"><b>02</b>¿Eres tú?</p>
+            <h3>Si eres tú, no pasa nada</h3>
+            <p>Cuando la cámara ve a alguien, da un pitido corto. Mírala y te reconoce. En iPhone también puedes tocar «Soy yo» y usar Face ID.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/aviso-claro.webp?v=1" alt="La app pregunta ¿Eres tú? con el botón para desactivar con Face ID" width="393" height="793" loading="lazy"></div></div>
+          </article>
+          <article class="momento" data-p="alerta">
+            <p class="momento-paso"><b>03</b>Alerta</p>
+            <h3>Si no te conoce, suena la sirena</h3>
+            <p>La pantalla se pone roja y te llega el aviso. Desde aquí apagas la sirena o llamas a la caseta o al 911 con un toque.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/alerta-claro.webp?v=1" alt="Pantalla roja de persona desconocida con los botones Apagar sirena, Llamar a la caseta y Llamar al 911" width="393" height="793" loading="lazy"></div></div>
+          </article>
+          <article class="momento" data-p="familia">
+            <p class="momento-paso"><b>04</b>Familia</p>
+            <h3>Tu familia entra sin sustos</h3>
+            <p>Agregas a cada persona escaneando su cara con el celular. Cuando ellos llegan, la cámara los reconoce y la sirena no suena.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/familia-claro.webp?v=1" alt="La lista de la familia: Ana, Carlos, Abuela Rosa y Sofía" width="393" height="793" loading="lazy"></div></div>
+          </article>
+          <article class="momento" data-p="historial">
+            <p class="momento-paso"><b>05</b>Historial</p>
+            <h3>Sabes quién llegó y a qué hora</h3>
+            <p>«Carlos llegó a las 9:15». «Ana llegó a las 8:18». Lo que es importante sale marcado para que no se te pase.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/historial-claro.webp?v=1" alt="Historial de quién llegó y a qué hora, ordenado por día" width="393" height="793" loading="lazy"></div></div>
+          </article>
+          <article class="momento" data-p="ayuda">
+            <p class="momento-paso"><b>06</b>Ayuda</p>
+            <h3>Te lo explica con calma</h3>
+            <p>Toca «Ayuda» y BloK te explica cada cosa paso a paso, con letra grande. Si prefieres, te lo lee en voz alta.</p>
+            <div class="telefono"><div class="pantalla"><img src="capturas/ayuda-tema2-claro.webp?v=1" alt="Ayuda paso a paso: si pasa tu perro o un carro, BloK no suena. Con el botón Escuchar" width="393" height="793" loading="lazy"></div></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ POR QUÉ ESTA (lo que hace el programa de BloK, no promesas) ══ -->
+  <section class="seccion" aria-labelledby="t-porque" style="padding-top:0">
+    <div class="envoltura">
+      <p class="antetitulo">Pensada para tu tranquilidad</p>
+      <h2 class="titulo-seccion" id="t-porque" data-escribe>No solo graba: <span class="esp">te cuida.</span></h2>
+      <div class="rejilla">
+        <article class="tarjeta tarjeta--grande revela">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg></span>
+          <h3>El aviso te llega aunque el celular esté guardado</h3>
+          <p>Con la app cerrada, te suena igual. Tocas el aviso y ves qué pasó. Y si es alguien de la familia, también te puede avisar que llegó.</p>
+          <div class="pila-avisos" aria-hidden="true">
+            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-escudo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>⚠️ Persona desconocida</strong><small>ahora</small></span><p>Casa · 9:53 p. m. La cámara no la reconoce. Toca para ver la foto y llamar a la caseta o al 911.</p></span></div>
+            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-escudo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🏠 Carlos está en casa</strong><small>9:15 p. m.</small></span><p>Casa · 9:15 p. m. Lo reconoció la cámara.</p></span></div>
+            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-escudo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🎥 Video de la alarma</strong><small>ayer</small></span><p>Casa · 7:53 p. m. · 42 s. Míralo en BloK, en «Videos»: se guarda solo en tu celular.</p></span></div>
+          </div>
+        </article>
+        <article class="tarjeta revela" style="--retraso:.06s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg></span>
+          <h3>No suena por tu perro</h3>
+          <p>BloK revisa que de verdad sea una persona. Si pasa tu mascota o un carro, no suena.</p>
+          <div class="selector" aria-hidden="true" id="selector"><span>Perro</span><span>Carro</span><span class="elegido">Persona</span></div>
+          <p class="nota-tarjeta" id="selector-nota" aria-hidden="true">Persona: avisa</p>
+        </article>
+        <article class="tarjeta revela" style="--retraso:.12s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+          <h3>Ve de día y de noche</h3>
+          <p>Cuando oscurece, la cámara cambia sola a blanco y negro y sigue viendo, aunque no haya luz.</p>
+        </article>
+        <article class="tarjeta revela" style="--retraso:.18s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></span>
+          <h3>Pides ayuda con un toque</h3>
+          <p>Un botón llama a la caseta y otro al 911. BloK no llama solo: así no hay llamadas por error.</p>
+        </article>
+        <article class="tarjeta revela" style="--retraso:.24s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></span>
+          <h3>Hablas por la cámara</h3>
+          <p>Mantén apretado «Hablar» y tu voz sale por la cámara. También puedes escuchar lo que pasa en la casa.</p>
+        </article>
+        <article class="tarjeta tarjeta--ancha revela" style="--retraso:.3s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg></span>
+          <h3>Te guarda el video de lo que pasó</h3>
+          <p>Cuando suena la sirena, la cámara graba desde un poco antes del pitido. El video llega solo a tu celular, y BloK no se queda con una copia.</p>
+        </article>
+        <article class="tarjeta tarjeta--ancha revela" style="--retraso:.36s">
+          <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>Si algo falla, te enteras</h3>
+          <p>Si la cámara deja de vigilar, o si alguien la tapa o la mueve, te llega un aviso al celular. Nosotros lo arreglamos y te avisamos cuando vuelva.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ QUÉ TRAE (lo que recibe el cliente y cómo le llega el aviso; nunca cómo está hecha por dentro) ══ -->
+  <section class="seccion kit" id="que-trae" aria-labelledby="t-kit">
+    <div class="envoltura">
+      <p class="antetitulo">Qué trae</p>
+      <h2 class="titulo-seccion" id="t-kit" data-escribe>Una cámara, una app <span class="esp">y nada más.</span></h2>
+      <p class="texto-seccion">La cámara mira tu casa. BloK reconoce a tu familia y, si llega alguien que no conoce, te avisa al celular.</p>
+      <div class="kit-plano revela">
+        <svg viewBox="0 0 1100 470" role="img" aria-label="Tu cámara mira la casa, BloK reconoce si es de tu familia y te manda el aviso hasta tu celular" data-dibuja-kit>
+          <!-- el aviso viaja sin cables: líneas punteadas y un pulso que corre por ellas -->
+          <path class="cable" d="M 302 262 C 360 262 400 262 458 262"/>
+          <path class="cable" d="M 646 262 C 710 262 770 262 832 262"/>
+          <path class="pulso" d="M 302 262 C 360 262 400 262 458 262"/>
+          <path class="pulso" d="M 646 262 C 710 262 770 262 832 262"/>
+          <!-- tu cámara: el cuerpo con su lente, su luz y su base -->
+          <g class="pieza">
+            <rect x="116" y="142" width="180" height="168" rx="44"/>
+            <circle cx="206" cy="220" r="48"/>
+            <circle class="pieza-fina" cx="206" cy="220" r="30"/>
+            <circle cx="206" cy="220" r="12"/>
+            <path class="pieza-fina" d="M 186 204 a 28 28 0 0 1 16 -10"/>
+            <circle cx="206" cy="288" r="4"/>
+            <path d="M 206 310 V 344"/>
+            <path d="M 150 384 C 150 356 262 356 262 384 Z"/>
+          </g>
+          <!-- BloK: reconoce si es de la familia (una nube con una cara) -->
+          <g class="pieza">
+            <path d="M 470 312 A 46 46 0 0 1 482 222 A 70 70 0 0 1 612 204 A 56 56 0 0 1 634 312 Z"/>
+            <g transform="translate(523 236) scale(2.4)"><path vector-effect="non-scaling-stroke" d="M3 7V5a2 2 0 0 1 2-2h2"/><path vector-effect="non-scaling-stroke" d="M17 3h2a2 2 0 0 1 2 2v2"/><path vector-effect="non-scaling-stroke" d="M21 17v2a2 2 0 0 1-2 2h-2"/><path vector-effect="non-scaling-stroke" d="M7 21H5a2 2 0 0 1-2-2v-2"/><path vector-effect="non-scaling-stroke" d="M8 14s1.5 2 4 2 4-2 4-2"/><path vector-effect="non-scaling-stroke" d="M9 9h.01"/><path vector-effect="non-scaling-stroke" d="M15 9h.01"/></g>
+          </g>
+          <!-- tu celular, con el aviso -->
+          <g class="pieza">
+            <rect x="840" y="134" width="124" height="252" rx="24"/>
+            <rect class="pieza-fina" x="882" y="148" width="40" height="9" rx="4.5"/>
+            <rect x="854" y="176" width="96" height="44" rx="11"/>
+            <path class="pieza-fina" d="M 866 192 H 920 M 866 205 H 938"/>
+            <g transform="translate(872 246) scale(2.5)"><path vector-effect="non-scaling-stroke" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path vector-effect="non-scaling-stroke" d="m9 12 2 2 4-4"/></g>
+            <path class="pieza-fina" d="M 882 370 H 922"/>
+          </g>
+          <text x="206" y="428" text-anchor="middle" class="t-nombre">Tu cámara</text>
+          <text x="206" y="454" text-anchor="middle" class="t-hace">mira tu casa, de día y de noche</text>
+          <text x="552" y="428" text-anchor="middle" class="t-nombre">BloK</text>
+          <text x="552" y="454" text-anchor="middle" class="t-hace">reconoce a tu familia</text>
+          <text x="902" y="428" text-anchor="middle" class="t-nombre">Tu celular</text>
+          <text x="902" y="454" text-anchor="middle" class="t-hace">te avisa si es un extraño</text>
+        </svg>
+      </div>
+      <ul class="kit-lista">
+        <li class="revela"><svg class="ic"><use href="#i-camara"/></svg><span><strong>La cámara, instalada</strong><span>Con sirena, visión de noche y para hablar por ella. La dejamos funcionando.</span></span></li>
+        <li class="revela" style="--retraso:.06s"><svg class="ic"><use href="#i-celular"/></svg><span><strong>La app BloK</strong><span>Para iPhone y Android, sin pagar por descargarla.</span></span></li>
+        <li class="revela" style="--retraso:.12s"><svg class="ic"><use href="#i-campana"/></svg><span><strong>Avisos para toda la familia</strong><span>En el celular de cada uno, aunque la app esté cerrada.</span></span></li>
+        <li class="revela" style="--retraso:.18s"><svg class="ic"><use href="#i-check"/></svg><span><strong>Nosotros la cuidamos</strong><span>Si deja de vigilar, te avisamos y lo arreglamos.</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══ PLANES (precios del usuario, 2026-12-14) y la comparación con una cámara profesional (precio verificado) ══ -->
+  <section class="seccion" id="planes" aria-labelledby="t-planes">
+    <div class="envoltura">
+      <p class="antetitulo">Planes</p>
+      <h2 class="titulo-seccion" id="t-planes" data-escribe>Reconocer caras ya no cuesta <span class="esp">una fortuna.</span></h2>
+      <p class="texto-seccion">Una cámara profesional que reconoce caras cuesta más de US$1,500, y eso sin instalarla. Con BloK pagas una cuota al mes, y la cámara, la app y el servicio van incluidos.</p>
+
+      <div class="comparar revela" id="comparar">
+        <div class="barras">
+          <div class="barra" style="--largo:100%">
+            <p class="barra-nombre">Comprar una cámara profesional que reconoce caras</p>
+            <div class="barra-pista"><span class="barra-relleno"></span></div>
+            <p class="barra-valor">L <span data-cuenta="41000">41,000</span></p>
+          </div>
+          <div class="barra barra--blok" style="--largo:17.5%">
+            <p class="barra-nombre">Un año entero de BloK, con 1 cámara</p>
+            <div class="barra-pista"><span class="barra-relleno"></span></div>
+            <p class="barra-valor">L <span data-cuenta="7188">7,188</span></p>
+          </div>
+        </div>
+        <p class="comparar-frase">Con lo que cuesta una sola, tienes BloK por <span class="esp">más de 5 años.</span></p>
+        <p class="comparar-fuente">Cámara Hikvision DeepinView con reconocimiento facial: desde US$1,520 en tiendas en línea (diciembre de 2026), solo la cámara, sin grabador ni instalación. A L 27.02 por dólar. BloK: L 599 × 12 meses, sin contar la instalación del plan de 1 cámara.</p>
+      </div>
+
+      <div class="planes">
+        <article class="plan revela">
+          <p class="plan-nombre">1 cámara</p>
+          <p class="plan-precio"><span class="plan-moneda">L</span>599<small>/mes</small></p>
+          <p class="plan-nota">+ costo de instalación</p>
+          <ul class="plan-lista">
+            <li><svg class="ic"><use href="#i-check"/></svg>1 cámara BloK</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Mini router incluido</li>
+          </ul>
+          <a class="boton boton--negro" href="#pedir" data-pedir data-plan="1 cámara">Quiero este plan<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+        </article>
+        <article class="plan revela" style="--retraso:.08s">
+          <p class="plan-nombre">2 cámaras</p>
+          <p class="plan-precio"><span class="plan-moneda">L</span>1,199<small>/mes</small></p>
+          <p class="plan-nota">Instalación incluida</p>
+          <ul class="plan-lista">
+            <li><svg class="ic"><use href="#i-check"/></svg>2 cámaras BloK</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Cuidas dos lugares, como la entrada y el patio</li>
+          </ul>
+          <a class="boton boton--negro" href="#pedir" data-pedir data-plan="2 cámaras">Quiero este plan<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+        </article>
+        <article class="plan plan--completo revela" style="--retraso:.16s">
+          <p class="plan-nombre">3 cámaras <span class="plan-sello">El más completo</span></p>
+          <p class="plan-precio"><span class="plan-moneda">L</span>1,799<small>/mes</small></p>
+          <p class="plan-nota">Instalación incluida</p>
+          <ul class="plan-lista">
+            <li><svg class="ic"><use href="#i-check"/></svg>3 cámaras BloK</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Memoria SD en cada cámara: graban ahí mismo, dentro de tu casa</li>
+          </ul>
+          <a class="boton boton--verde" href="#pedir" data-pedir data-plan="3 cámaras">Quiero este plan<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+        </article>
+      </div>
+      <p class="planes-todos revela"><strong>En todos los planes:</strong> reconoce a tu familia, sirena, avisos al celular, la app para todos en la casa, hablar por la cámara y nuestro servicio si algo falla.</p>
+    </div>
+  </section>
+
+  <!-- ══ ÁBRELA (para el cliente y su familia: la app en su celular) ══ -->
+  <div class="envoltura">
+    <section class="prueba revela" id="app" aria-labelledby="t-demo">
+      <div>
+        <p class="antetitulo" style="color:var(--sobre-negro-2)">Para toda la familia</p>
+        <h2 class="titulo-seccion" id="t-demo" data-escribe>¿Ya tienes BloK? <span class="esp">Ábrela en tu celular.</span></h2>
+        <p class="texto-seccion" style="margin-bottom:var(--e-8)">Escanea el código con la cámara de tu celular, o toca el botón. Entra con la invitación que te mandamos y agrégala a tu pantalla de inicio.</p>
+        <a class="boton boton--verde" href="https://blok-seguridad.firebaseapp.com/" target="_blank" rel="noopener">Abrir BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+      </div>
+      <div class="qr" id="qr"><div id="qr-codigo"></div>Escanéalo con tu celular</div>
+    </section>
+  </div>
+
+  <!-- ══ PREGUNTAS ══ -->
+  <section class="seccion" id="preguntas" aria-labelledby="t-preg" style="padding-top:0">
+    <div class="envoltura">
+      <p class="antetitulo">Preguntas</p>
+      <h2 class="titulo-seccion" id="t-preg" data-escribe>Lo que todos <span class="esp">preguntan.</span></h2>
+      <div class="preguntas">
+        <details class="revela"><summary>¿Y si llego yo o alguien de mi familia?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>La cámara da un pitido corto y espera unos segundos. Mírala: si te reconoce, no pasa nada más. En iPhone también puedes tocar «Soy yo» en la app y usar Face ID.</p></details>
+        <details class="revela"><summary>¿Y si pasa mi perro o un carro?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>No suena. BloK revisa que de verdad sea una persona antes de avisar. Y aunque alguien pase corriendo, lo ve.</p></details>
+        <details class="revela"><summary>¿Funciona de noche?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Sí. Cuando oscurece, la cámara cambia sola a blanco y negro y sigue viendo. Para que reconozca bien a tu familia de noche, escanea su cara también con poca luz.</p></details>
+        <details class="revela"><summary>¿Llama sola a la policía?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>No. Te muestra un botón para llamar a la caseta y otro para el 911, y tú decides con un toque. Así no hay llamadas por error: la cámara puede equivocarse, por eso primero miras qué pasó.</p></details>
+        <details class="revela"><summary>¿Tengo que saber de tecnología?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>No. Nosotros la instalamos. En la app, el botón «Ayuda» te explica todo paso a paso, con letra grande, y te lo puede leer en voz alta. También puedes agrandar la letra de toda la app.</p></details>
+        <details class="revela"><summary>¿La puede usar toda la familia?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Sí. Cada uno la tiene en su celular y a todos les llegan los avisos. Cuando alguien de la familia llega, BloK también te puede avisar: «Ana está en casa».</p></details>
+        <details class="revela"><summary>¿Quién puede ver lo que graba?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Solo tu familia. Cuando suena la sirena, el video de lo que pasó llega directo a tu celular, protegido. BloK no se queda con una copia.</p></details>
+        <details class="revela"><summary>¿Funciona en iPhone y en Android?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Sí. La app se abre en el navegador y se agrega a la pantalla de inicio: en iPhone desde Safari (Compartir → «Agregar a pantalla de inicio») y en Android desde Chrome. En iPhone, para recibir los avisos hay que agregarla a la pantalla de inicio.</p></details>
+        <details class="revela"><summary>¿La instalación tiene costo?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>En los planes de 2 y de 3 cámaras, la instalación va incluida. En el plan de 1 cámara se paga aparte: escríbenos y te decimos cuánto.</p></details>
+        <details class="revela"><summary>¿Qué es la memoria SD del plan de 3 cámaras?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Es una tarjeta de memoria que va dentro de cada cámara. Así cada una graba ahí mismo, dentro de tu casa.</p></details>
+        <details class="revela"><summary>¿Y si se va la luz o el internet?<svg class="ic"><use href="#i-abajo"/></svg></summary><p>Mientras no hay luz o internet en la casa, la cámara no puede vigilar. Si deja de vigilar, te llega un aviso al celular, y otro cuando vuelve.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CIERRE ══ -->
+  <section class="cierre" id="pedir" aria-labelledby="t-cierre">
+    <div class="envoltura">
+      <h2 class="titulo-seccion" id="t-cierre" data-escribe>Duerme tranquilo: <span class="esp">BloK vigila.</span></h2>
+      <p class="texto-seccion" style="margin:0 auto;color:var(--sobre-negro-2)">Escríbenos y te contamos cómo tener BloK en tu casa.</p>
+      <div class="acciones">
+        <a class="boton boton--verde" href="#como-funciona" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-mensaje"/></svg></span></a>
+        <a class="enlace" href="#la-app">Ver la app por dentro<svg class="ic"><use href="#i-flecha"/></svg></a>
+      </div>
+      <footer class="pie">
+        <span>BloK</span>
+        <span>© 2026</span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/qrcode.min.js" defer></script>
+<script src="landing.js?v=1" defer></script>
+</body>
+</html>

@@ -92,6 +92,15 @@ a { color: inherit; }
   box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000;
   transform: rotateX(6deg) rotateY(-16deg) rotateZ(1deg); will-change: transform; }
 .pantalla-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #f6f6f4; object-fit: cover; cursor: pointer; }
+/* la línea de luz alrededor del video (como la de Gemini, en colores BloK): un destello verde y blanco que le da la
+   vuelta al borde. Va DETRÁS de la pantalla (translateZ negativo): solo se ve lo que sobresale y su brillo en el negro */
+.luz-video { position: absolute; inset: -3px; border-radius: 33px; overflow: hidden; pointer-events: none; transform: translateZ(-1px); }
+.luz-video--brillo { inset: -10px; border-radius: 40px; filter: blur(18px); opacity: .85; transform: translateZ(-2px); }
+.luz-giro { position: absolute; left: 50%; top: 50%; width: 1800px; height: 1800px; margin: -900px 0 0 -900px;
+  background: conic-gradient(from 0deg, rgba(46,217,1,0) 0deg, rgba(46,217,1,.95) 50deg, #b6ff94 80deg, #ffffff 92deg, rgba(46,217,1,0) 125deg, rgba(0,0,0,0) 180deg,
+    rgba(46,217,1,0) 200deg, rgba(46,217,1,.5) 245deg, rgba(46,217,1,0) 290deg, rgba(0,0,0,0) 360deg);
+  animation: luz-gira 5s linear infinite; }
+@keyframes luz-gira { to { rotate: 360deg; } }
 /* «Escuchar»: grande y claro (lo usan también personas mayores); flota un poco delante de la pantalla */
 .escuchar { position: absolute; left: 26px; bottom: 26px; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 20px 5px 5px;
   border: 0; border-radius: var(--pildora); background: rgba(10, 10, 10, .86); color: #fff; font: 600 var(--t-16)/1 var(--letra); cursor: pointer;
@@ -108,6 +117,7 @@ a { color: inherit; }
 @media (max-width: 979.98px) {
   .pantalla-video { padding: 6px; border-radius: 22px; transform: rotateX(4deg) rotateY(-9deg); }
   .pantalla-video video { border-radius: 16px; }
+  .luz-video { border-radius: 25px; } .luz-video--brillo { border-radius: 32px; }
   .escuchar { left: 12px; bottom: 12px; min-height: 40px; gap: 8px; padding: 4px 14px 4px 4px; font-size: var(--t-14); translate: none; }
   .escuchar .circulo { width: 32px; height: 32px; }
   .escuchar .ic { width: 18px; height: 18px; }

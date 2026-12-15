@@ -10,8 +10,9 @@
 @font-face { font-family: "Instrument Serif"; src: url("fuentes/instrument-serif-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
 
 :root {
-  --fondo: #dedede; --superficie: #ffffff; --superficie-2: #ededed;
-  --tinta: #0a0a0a; --tinta-2: #4f5151; --linea: #d2d2d2;
+  /* toda la página en negro (pedido del usuario, 2026-12-15); las tarjetas, casi negras con un borde fino */
+  --fondo: #000000; --superficie: #0d0d0d; --superficie-2: #1a1a1a;
+  --tinta: #ffffff; --tinta-2: #a3a3a3; --linea: #232323;
   --negro: #000000; --negro-2: #111111; --sobre-negro: #ffffff; --sobre-negro-2: #b8b8b8;
   --verde: #2ed901; --verde-anillo: rgba(46, 217, 1, .45);
   --rojo: #d92a21; --rojo-brillo: #f2645b;
@@ -22,7 +23,7 @@
   --t-12: .75rem; --t-14: .875rem; --t-16: 1rem; --t-20: 1.25rem; --t-24: 1.5rem; --t-32: 2rem; --t-40: 2.5rem; --t-56: 3.5rem; --t-72: 4.5rem;
   --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-6: 24px; --e-8: 32px; --e-12: 48px; --e-16: 64px; --e-24: 96px;
   --c-16: 16px; --c-24: 24px; --c-32: 32px; --c-48: 48px; --pildora: 999px;
-  --sombra: 0 10px 30px rgba(0, 0, 0, .08); --sombra-alta: 0 30px 80px rgba(0, 0, 0, .22);
+  --sombra: 0 0 0 1px rgba(255, 255, 255, .07), 0 24px 60px rgba(0, 0, 0, .55); --sombra-alta: 0 0 0 1px rgba(255, 255, 255, .08), 0 30px 80px rgba(0, 0, 0, .6);
   --ancho: 1180px;
   --sale: cubic-bezier(.16, 1, .3, 1);      /* expo.out: entrada rápida, final lento */
   --rebote: cubic-bezier(.34, 1.56, .64, 1);
@@ -46,7 +47,7 @@ a { color: inherit; }
 .boton--verde { background: var(--verde); color: var(--negro); box-shadow: 0 0 0 0 var(--verde-anillo); }
 .boton--verde .circulo { background: var(--negro); color: var(--verde); }
 .boton--verde:hover { box-shadow: 0 0 0 8px rgba(46, 217, 1, .18); }
-.boton--negro { background: var(--negro); color: var(--sobre-negro); }
+.boton--negro { background: var(--negro); color: var(--sobre-negro); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 .boton--negro .circulo { background: var(--verde); color: var(--negro); }
 .enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-top: 2px; }
 .enlace .ic { width: 20px; height: 20px; transition: transform .3s var(--sale); }
@@ -181,10 +182,10 @@ a { color: inherit; }
 .aviso p { margin: 0; font-size: 15px; line-height: 20px; color: #fff; }
 
 /* ── Datos ── */
-.datos { background: var(--superficie); }
+.datos { background: var(--fondo); }
 .datos ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--linea); }
 @media (min-width: 900px) { .datos ul { grid-template-columns: repeat(4, 1fr); } }
-.datos li { background: var(--superficie); padding: var(--e-8) var(--e-6); }
+.datos li { background: var(--fondo); padding: var(--e-8) var(--e-6); }
 .cifra { display: block; font-size: clamp(var(--t-40), 6vw, var(--t-56)); font-weight: 500; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .cifra small { font-size: .45em; letter-spacing: 0; margin-left: 2px; color: var(--tinta-2); }
 .datos p { margin: var(--e-3) 0 0; color: var(--tinta-2); font-size: var(--t-16); max-width: 22ch; }
@@ -203,7 +204,8 @@ section[id], #app { scroll-margin-top: 96px; }
 @media (min-width: 900px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
 .paso { position: relative; background: var(--superficie); border-radius: var(--c-32); padding: var(--e-8); box-shadow: var(--sombra); overflow: hidden; }
 .paso-num { position: absolute; right: 24px; top: 14px; font-size: 96px; font-weight: 500; letter-spacing: -.06em; color: var(--superficie-2); line-height: 1; }
-.dibujo { position: relative; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 22px; background: var(--negro); color: var(--verde); margin-bottom: var(--e-8); }
+.dibujo { position: relative; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 22px; background: var(--negro); color: var(--verde); margin-bottom: var(--e-8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 22px rgba(46, 217, 1, .1); }
 .dibujo .ic { width: 36px; height: 36px; stroke-width: 1.8; }
 .paso h3, .tarjeta h3 { font-size: var(--t-24); font-weight: 600; letter-spacing: -.02em; margin: 0 0 var(--e-2); line-height: 1.2; }
 .paso p, .tarjeta p { margin: 0; color: var(--tinta-2); }
@@ -266,8 +268,8 @@ section[id], #app { scroll-margin-top: 96px; }
 #selector-nota.cambia { opacity: 0; transform: translateY(4px); }
 
 /* qué trae */
-.kit { background: var(--superficie); }
-.kit-plano { position: relative; margin-top: var(--e-12); border-radius: var(--c-48); background: var(--fondo); padding: var(--e-8) var(--e-4); overflow: hidden; }
+.kit { background: var(--fondo); }
+.kit-plano { position: relative; margin-top: var(--e-12); border-radius: var(--c-48); background: var(--superficie); box-shadow: var(--sombra); padding: var(--e-8) var(--e-4); overflow: hidden; }
 .kit-plano svg { width: 100%; height: auto; }
 .kit-plano .pieza { fill: none; stroke: var(--tinta); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .kit-plano .pieza-fina { stroke-width: 1.4; }
@@ -278,13 +280,13 @@ section[id], #app { scroll-margin-top: 96px; }
 .kit-plano .t-hace { font-size: 17px; fill: var(--tinta-2); }
 .kit-lista { display: grid; gap: var(--e-4); margin: var(--e-8) 0 0; padding: 0; list-style: none; }
 @media (min-width: 900px) { .kit-lista { grid-template-columns: repeat(4, 1fr); } }
-.kit-lista li { display: flex; gap: var(--e-3); align-items: flex-start; padding: var(--e-4); border-radius: var(--c-24); background: var(--fondo); }
+.kit-lista li { display: flex; gap: var(--e-3); align-items: flex-start; padding: var(--e-4); border-radius: var(--c-24); background: var(--superficie); box-shadow: var(--sombra); }
 .kit-lista .ic { color: var(--tinta); margin-top: 2px; }
 .kit-lista strong { display: block; }
 .kit-lista span { color: var(--tinta-2); font-size: var(--t-14); }
 
 /* planes: primero la comparación (tarjeta negra: comprar 3 cámaras contra BloK con 3), después los tres planes */
-.comparar { margin-top: var(--e-12); border-radius: var(--c-48); background: var(--negro); color: var(--sobre-negro); padding: var(--e-12) var(--e-6); display: grid; gap: var(--e-8); }
+.comparar { position: relative; margin-top: var(--e-12); border-radius: var(--c-48); background: var(--negro); color: var(--sobre-negro); padding: var(--e-12) var(--e-6); display: grid; gap: var(--e-8); }
 @media (min-width: 900px) { .comparar { padding: var(--e-16); } }
 .comparar-titulo { margin: 0; font-size: var(--t-20); font-weight: 600; letter-spacing: -.01em; }
 /* en celular una caja debajo de la otra; en computadora lado a lado, con una línea en medio */
@@ -309,7 +311,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .comparar-fuente { margin: 0; padding-top: var(--e-6); border-top: 1px solid rgba(255, 255, 255, .12); font-size: var(--t-14); color: var(--sobre-negro-2); max-width: 80ch; }
 .planes { display: grid; gap: var(--e-4); margin-top: var(--e-6); }
 @media (min-width: 900px) { .planes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.plan { background: var(--superficie); border-radius: var(--c-32); padding: var(--e-8); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: var(--e-3); }
+.plan { position: relative; background: var(--superficie); border-radius: var(--c-32); padding: var(--e-8); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: var(--e-3); }
 .plan-nombre { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-2); font-size: var(--t-20); font-weight: 600; letter-spacing: -.01em; }
 /* el sello del plan más completo: texto como los antetítulos, sin pill */
 .plan-sello { font-size: var(--t-12); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); }
@@ -319,7 +321,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .plan-nota { margin: 0; font-weight: 600; color: var(--tinta-2); }
 .plan-lista { list-style: none; margin: var(--e-2) 0 var(--e-4); padding: var(--e-4) 0 0; border-top: 1px solid var(--linea); display: grid; gap: var(--e-3); }
 .plan-lista li { display: flex; gap: var(--e-3); align-items: flex-start; }
-.plan-lista .ic { width: 20px; height: 20px; margin-top: 2px; }
+.plan-lista .ic { width: 20px; height: 20px; margin-top: 2px; color: var(--verde); }
 .plan .boton { margin-top: auto; width: 100%; }
 .plan--completo { background: var(--negro); color: var(--sobre-negro); }
 .plan--completo .plan-precio small, .plan--completo .plan-nota { color: var(--sobre-negro-2); }
@@ -334,7 +336,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .prueba .titulo-seccion { max-width: 16ch; }
 .prueba .esp { color: var(--verde); text-shadow: 0 0 14px rgba(46, 217, 1, .5); }
 .prueba .texto-seccion { color: var(--sobre-negro-2); }
-.qr { justify-self: center; display: none; padding: 16px; border-radius: var(--c-24); background: #fff; text-align: center; color: var(--tinta); font-size: var(--t-14); }
+.qr { justify-self: center; display: none; padding: 16px; border-radius: var(--c-24); background: #fff; text-align: center; color: #0a0a0a; font-size: var(--t-14); }
 .qr div { width: 180px; height: 180px; margin-bottom: 10px; }
 .qr svg { width: 100%; height: 100%; }
 @media (min-width: 900px) and (hover: hover) { .qr.listo { display: block; } }
@@ -355,6 +357,44 @@ section[id], #app { scroll-margin-top: 96px; }
 .cierre .acciones { justify-content: center; margin-top: var(--e-8); }
 .cierre .enlace { color: var(--sobre-negro); }
 .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-4); margin-top: var(--e-24); padding-top: var(--e-6); border-top: 1px solid rgba(255, 255, 255, .12); color: var(--sobre-negro-2); font-size: var(--t-14); text-align: left; }
+
+/* ── La luz de Gemini, en colores BloK: un destello verde y blanco que recorre el borde ──
+   Tarjetas: una línea fina (máscara de borde) con el ángulo animado; cada una a su ritmo para que no vayan juntas.
+   Las protagonistas (la tarjeta grande, el plan completo, la comparación) la llevan más marcada y con un brillo. */
+@property --luz { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.paso::after, .tarjeta::after, .plan::after, .comparar::after, .prueba::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: .75;
+  background: conic-gradient(from var(--luz), rgba(46, 217, 1, 0) 0deg, rgba(46, 217, 1, .85) 40deg, #b6ff94 62deg, #ffffff 70deg, rgba(46, 217, 1, 0) 100deg, rgba(46, 217, 1, 0) 360deg);
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0); -webkit-mask-clip: content-box, border-box; -webkit-mask-composite: xor;
+          mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);         mask-clip: content-box, border-box;         mask-composite: exclude;
+  animation: luz-borde 8s linear infinite; }
+@keyframes luz-borde { to { --luz: 360deg; } }
+.tarjeta--grande::after, .plan--completo::after, .comparar::after, .prueba::after { padding: 2px; opacity: 1; animation-duration: 6s; }
+.tarjeta--grande, .plan--completo, .comparar { box-shadow: 0 0 0 1px rgba(46, 217, 1, .18), 0 0 60px rgba(46, 217, 1, .08); }
+.pasos > :nth-child(2)::after, .rejilla > :nth-child(2)::after, .planes > :nth-child(2)::after { animation-delay: -2.6s; }
+.pasos > :nth-child(3)::after, .rejilla > :nth-child(3)::after, .planes > :nth-child(3)::after { animation-delay: -5.1s; }
+.rejilla > :nth-child(4)::after { animation-delay: -1.3s; }
+.rejilla > :nth-child(5)::after { animation-delay: -3.9s; }
+.rejilla > :nth-child(6)::after { animation-delay: -6.4s; }
+.rejilla > :nth-child(7)::after { animation-delay: -0.6s; }
+/* teléfonos: la luz va DETRÁS del marco (como la del video): solo se ve el borde y su brillo en el negro */
+.luz-tel { position: absolute; inset: -3px; border-radius: 16.4% / 7.8%; overflow: hidden; pointer-events: none; transform: translateZ(-1px); }
+.luz-tel--brillo { inset: -12px; border-radius: 18% / 9%; filter: blur(18px); opacity: .8; transform: translateZ(-2px); }
+
+/* íconos de las tarjetas vivos: ya dibujados, se borran y se vuelven a dibujar en bucle, y su cuadrito brilla despacio */
+.dibujo.vivo { animation: brillo-cuadro 4s ease-in-out infinite; }
+@keyframes brillo-cuadro { 50% { box-shadow: inset 0 0 0 1px rgba(46, 217, 1, .35), 0 0 30px rgba(46, 217, 1, .3); } }
+.dibujo.vivo .ic > * { stroke-dasharray: 1 1; animation: trazo 7s var(--sale) infinite; animation-delay: var(--d, 1.5s); }
+@keyframes trazo { 0%, 62% { stroke-dashoffset: 0; } 74% { stroke-dashoffset: -1; } 74.01% { stroke-dashoffset: 1; } 90%, 100% { stroke-dashoffset: 0; } }
+.pasos > :nth-child(2) .dibujo, .rejilla > :nth-child(2) .dibujo { --d: 2.6s; }
+.pasos > :nth-child(3) .dibujo, .rejilla > :nth-child(3) .dibujo { --d: 3.7s; }
+.rejilla > :nth-child(4) .dibujo { --d: 4.8s; }
+.rejilla > :nth-child(5) .dibujo { --d: 2.1s; }
+.rejilla > :nth-child(6) .dibujo { --d: 5.6s; }
+.rejilla > :nth-child(7) .dibujo { --d: 3.2s; }
+/* la campana de la tarjeta grande se mece de vez en cuando */
+.tarjeta--grande .dibujo.vivo .ic { transform-origin: 50% 12%; animation: campana 5s ease-in-out infinite; }
+@keyframes campana { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(14deg); } 79% { transform: rotate(-11deg); } 84% { transform: rotate(7deg); } 89% { transform: rotate(-3deg); } }
 
 /* ── Movimiento (todo se apaga con «reducir movimiento») ── */
 .js .revela { opacity: 0; transform: translateY(40px) scale(.96); filter: blur(10px); transition: opacity .8s var(--sale), transform 1s var(--sale), filter .8s var(--sale); transition-delay: var(--retraso, 0s); }

@@ -208,7 +208,16 @@
   for (const caja of $$('[data-dibuja]')) {
     const formas = $$(FORMAS, caja);
     formas.forEach((f) => { f.setAttribute('pathLength', '1'); f.style.strokeDasharray = '1 2'; f.style.strokeDashoffset = '1'; });
-    alVer(caja, () => dibujar(formas, { retraso: 250 }));
+    alVer(caja, () => {
+      dibujar(formas, { retraso: 250 });
+      // ya dibujado, el ícono queda vivo: se borra y se vuelve a dibujar en bucle (estilos.css: .dibujo.vivo)
+      setTimeout(() => caja.classList.add('vivo'), 250 + 1100 + formas.length * 110 + 150);
+    });
+  }
+
+  /* ── La luz de Gemini (colores BloK) alrededor de cada teléfono: detrás del marco, girando ── */
+  for (const tel of $$('.telefono')) {
+    tel.insertAdjacentHTML('afterbegin', '<span class="luz-tel luz-tel--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-tel" aria-hidden="true"><span class="luz-giro"></span></span>');
   }
 
   /* ── Qué trae: cámara → BloK → celular se dibujan, y un pulso lleva el aviso ── */

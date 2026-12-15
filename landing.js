@@ -68,7 +68,8 @@
     const pintarBoton = () => {
       const conVoz = !video.muted && !video.paused;
       escuchar.setAttribute('aria-pressed', String(conVoz));
-      textoBoton.textContent = conVoz ? 'Quitar el sonido' : (quieto && video.paused ? 'Ver el video' : 'Escuchar');
+      textoBoton.textContent = conVoz ? 'Quitar el sonido' : (quieto && video.paused ? 'Ver el video' : esperaToque ? 'Toca para escuchar' : 'Escuchar');
+      escuchar.classList.toggle('llamando', esperaToque && !conVoz);
       iconoBoton.setAttribute('href', conVoz ? '#i-silencio' : '#i-sonido');
     };
     const enSilencio = () => {
@@ -110,11 +111,12 @@
     };
     ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alPrimerToque, { capture: true, passive: true }));
     if (!quieto) {
-      let arranco = false;
+      conSonido(false);  // de una vez al abrir (el banner es lo primero que se ve)
+      let primera = true;
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) {
-          if (!arranco) { arranco = true; conSonido(false); } else video.play().catch(() => {});
-        } else if (video.muted) video.pause();
+        if (primera) { primera = false; return; }
+        if (e.isIntersecting) video.play().catch(() => {});
+        else if (video.muted) video.pause();
       }, { threshold: 0.2 }).observe(video);
     }
     pintarBoton();

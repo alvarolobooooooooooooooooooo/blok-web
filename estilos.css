@@ -102,6 +102,9 @@ a { color: inherit; }
 .escuchar:hover { scale: 1.04; background: #000; }
 .escuchar:active { scale: .97; }
 .escuchar[aria-pressed="true"] .circulo { background: #fff; }
+/* el navegador no dejó sonar al entrar: el botón late para que se note que hay que tocar */
+.escuchar.llamando { animation: llamar 1.4s ease-in-out infinite; }
+@keyframes llamar { 0%, 100% { box-shadow: 0 12px 28px rgba(0, 0, 0, .3), 0 0 0 0 rgba(46, 217, 1, .55); } 60% { box-shadow: 0 12px 28px rgba(0, 0, 0, .3), 0 0 0 12px rgba(46, 217, 1, 0); } }
 @media (max-width: 979.98px) {
   .pantalla-video { padding: 6px; border-radius: 22px; transform: rotateX(4deg) rotateY(-9deg); }
   .pantalla-video video { border-radius: 16px; }

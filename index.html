@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=8">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -76,10 +76,10 @@
            Va en una pantalla clara (el mismo material del teléfono), inclinada en 3D mirando al título -->
       <div class="escena" id="escena">
         <figure class="pantalla-video" id="video-heroe">
-          <video id="video-blok" muted playsinline loop preload="metadata" controls poster="video/blok-portada.webp?v=1" width="1280" height="720"
+          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-portada.webp?v=1" width="1280" height="720"
             aria-label="Video de BloK: la cámara conoce a tu familia; si llega alguien que no conoce, suena la sirena y te avisa al celular. Si pasa tu perro o un carro, no suena.">
-            <source src="video/blok-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
-            <source src="video/blok-1080.mp4?v=1" type="video/mp4">
+            <source src="video/blok-720.mp4?v=2" type="video/mp4" media="(max-width: 979.98px)">
+            <source src="video/blok-1080.mp4?v=2" type="video/mp4">
           </video>
           <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
             <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
@@ -416,6 +416,6 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=5" defer></script>
+<script src="landing.js?v=6" defer></script>
 </body>
 </html>

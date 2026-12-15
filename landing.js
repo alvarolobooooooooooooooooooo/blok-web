@@ -51,8 +51,10 @@
   for (const el of $$('.revela')) alVer(el, (x) => x.classList.add('visto'));
 
   /* ── El video del banner ──
-     Arranca solo, sin sonido y en bucle, y solo corre mientras se ve (ahorra datos y batería).
-     «Escuchar» lo empieza de nuevo con la voz; al terminar vuelve a correr sin sonido.
+     Pedido del usuario (2026-12-15): al entrar el video SUENA, para llamar la atención, y el visitante lo apaga con
+     «Quitar el sonido». Los navegadores no dejan sonar sin un toque antes (el iPhone nunca): si lo bloquean, arranca en
+     silencio y el sonido se prende con el primer toque en cualquier parte de la página, desde el principio.
+     Al terminar con sonido sigue en bucle sin sonido. Sin sonido, solo corre mientras se ve (ahorra datos y batería).
      Con «reducir movimiento» no arranca solo: el botón dice «Ver el video». */
   const video = $('#video-blok');
   const escuchar = $('#escuchar');
@@ -61,36 +63,58 @@
     escuchar.hidden = false;
     const textoBoton = $('.escuchar-texto', escuchar);
     const iconoBoton = $('use', escuchar);
+    let esperaToque = false;  // el navegador no dejó sonar: suena al primer toque en la página
+    let decidio = false;      // el visitante ya quitó o puso el sonido con el botón: no se le vuelve a prender
     const pintarBoton = () => {
       const conVoz = !video.muted && !video.paused;
       escuchar.setAttribute('aria-pressed', String(conVoz));
       textoBoton.textContent = conVoz ? 'Quitar el sonido' : (quieto && video.paused ? 'Ver el video' : 'Escuchar');
       iconoBoton.setAttribute('href', conVoz ? '#i-silencio' : '#i-sonido');
     };
-    const conSonido = () => {
-      video.currentTime = 0;
+    const enSilencio = () => {
+      video.muted = true;
+      video.loop = true;
+      if (!quieto) video.play().catch(() => {});
+      pintarBoton();
+    };
+    // Con sonido, desde el principio. Si el navegador no lo deja (no hubo toque), sigue en silencio y espera el toque
+    const conSonido = (desdeInicio = true) => {
+      if (desdeInicio) video.currentTime = 0;
       video.muted = false;
       video.loop = false;
-      video.play().catch(() => {});
+      return video.play().then(() => { esperaToque = false; pintarBoton(); }).catch(() => {
+        esperaToque = true;
+        enSilencio();
+      });
     };
     const sinSonido = () => {
       video.muted = true;
       video.loop = true;
       if (quieto) video.pause();
     };
-    escuchar.addEventListener('click', () => { (video.muted || video.paused ? conSonido : sinSonido)(); pintarBoton(); });
-    video.addEventListener('click', () => escuchar.click());
-    video.addEventListener('ended', () => {
-      video.muted = true;
-      video.loop = true;
-      if (!quieto) video.play().catch(() => {});
+    escuchar.addEventListener('click', () => {
+      decidio = true;
+      esperaToque = false;
+      if (video.muted || video.paused) conSonido(); else sinSonido();
       pintarBoton();
     });
+    video.addEventListener('click', () => escuchar.click());
+    video.addEventListener('ended', enSilencio);
     ['play', 'pause', 'volumechange'].forEach((ev) => video.addEventListener(ev, pintarBoton));
+    // El primer toque en cualquier parte de la página prende el sonido (el botón y el video hacen lo suyo)
+    const alPrimerToque = (e) => {
+      if (!esperaToque || decidio || quieto) return;
+      if (escuchar.contains(e.target) || e.target === video) return;
+      esperaToque = false;
+      conSonido();
+    };
+    ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alPrimerToque, { capture: true, passive: true }));
     if (!quieto) {
+      let arranco = false;
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) video.play().catch(() => {});
-        else if (video.muted) video.pause();
+        if (e.isIntersecting) {
+          if (!arranco) { arranco = true; conSonido(false); } else video.play().catch(() => {});
+        } else if (video.muted) video.pause();
       }, { threshold: 0.2 }).observe(video);
     }
     pintarBoton();

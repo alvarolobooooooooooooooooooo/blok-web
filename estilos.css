@@ -71,7 +71,7 @@ a { color: inherit; }
 /* ── Héroe (negro, como la tarjeta protagonista de la app) ── */
 .heroe { position: relative; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 70% 45%, #1b1b1b 0%, #070707 60%, #000 100%); color: var(--sobre-negro); padding: 132px 0 var(--e-16); }
 .heroe .envoltura { display: grid; gap: var(--e-12); align-items: center; }
-@media (min-width: 980px) { .heroe { padding: 150px 0 var(--e-24); } .heroe .envoltura { grid-template-columns: 1.08fr .92fr; } }
+@media (min-width: 980px) { .heroe { padding: 150px 0 var(--e-24); } .heroe .envoltura { grid-template-columns: .9fr 1.1fr; } }
 .etiqueta { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 36px; padding: 0 16px; border-radius: var(--pildora); font-size: var(--t-14); font-weight: 500;
   background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: var(--sobre-negro); }
 .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 4px rgba(46, 217, 1, .2); animation: latido 2s ease-in-out infinite; }
@@ -83,12 +83,36 @@ a { color: inherit; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4) var(--e-6); }
 .heroe .enlace { color: var(--sobre-negro); }
 
-/* el teléfono con la app de verdad */
-.escena { position: relative; display: grid; place-items: center; min-height: 600px; perspective: 1200px; }
-/* el teléfono del banner en 3D: arranca inclinado mirando al título; app.js lo endereza al bajar
-   y lo hace seguir un poco al mouse (sin transición: lo mueve cuadro a cuadro, con inercia) */
-#telefono-heroe { transform: rotateX(8deg) rotateY(-24deg) rotateZ(2deg); transition: none; will-change: transform;
-  background: linear-gradient(110deg, #f7f7f7 0%, #e4e4e4 38%, #d6d6d6 62%, #ececec 100%); }
+/* el video de BloK en el banner: una pantalla clara (el mismo material del teléfono) inclinada en 3D mirando al título;
+   landing.js la endereza al bajar, la mueve un poco con el mouse y la pone derecha mientras suena la voz
+   (sin transición: la mueve cuadro a cuadro, con inercia) */
+.escena { position: relative; display: grid; place-items: center; perspective: 1500px; }
+.pantalla-video { position: relative; margin: 0; width: 100%; padding: 9px; border-radius: 30px; transform-style: preserve-3d;
+  background: linear-gradient(110deg, #f7f7f7 0%, #e4e4e4 38%, #d6d6d6 62%, #ececec 100%);
+  box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000;
+  transform: rotateX(6deg) rotateY(-16deg) rotateZ(1deg); will-change: transform; }
+.pantalla-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #f6f6f4; object-fit: cover; cursor: pointer; }
+/* «Escuchar»: grande y claro (lo usan también personas mayores); flota un poco delante de la pantalla */
+.escuchar { position: absolute; left: 26px; bottom: 26px; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 20px 5px 5px;
+  border: 0; border-radius: var(--pildora); background: rgba(10, 10, 10, .86); color: #fff; font: 600 var(--t-16)/1 var(--letra); cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .1); translate: 0 0 22px; transition: scale .25s var(--sale), background .2s; }
+.escuchar[hidden] { display: none; }
+.escuchar .circulo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--verde); color: #000; }
+.escuchar .ic { width: 22px; height: 22px; }
+.escuchar:hover { scale: 1.04; background: #000; }
+.escuchar:active { scale: .97; }
+.escuchar[aria-pressed="true"] .circulo { background: #fff; }
+@media (max-width: 979.98px) {
+  .pantalla-video { padding: 6px; border-radius: 22px; transform: rotateX(4deg) rotateY(-9deg); }
+  .pantalla-video video { border-radius: 16px; }
+  .escuchar { left: 12px; bottom: 12px; min-height: 40px; gap: 8px; padding: 4px 14px 4px 4px; font-size: var(--t-14); translate: none; }
+  .escuchar .circulo { width: 32px; height: 32px; }
+  .escuchar .ic { width: 18px; height: 18px; }
+}
+/* en computadora el video gana espacio: columna más ancha y la pantalla se sale un poco hacia la derecha */
+/* en computadora la pantalla se sale un poco hacia la derecha, pero nunca más allá del margen de la página
+   (en pantallas angostas se queda del ancho de su columna) */
+@media (min-width: 980px) { .pantalla-video { width: clamp(100%, calc(100% + (100vw - var(--ancho)) / 2 - 40px), 114%); justify-self: start; } }
 /* proporción de un iPhone: 11 px de marco + pantalla de 393×852 (franja de 59 para la hora y la isla + la app de 393×793) */
 .telefono { position: relative; width: min(320px, 78vw); aspect-ratio: 415 / 874; border-radius: 50px; padding: 11px; background: #e9e9e9;
   box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000; transform-style: preserve-3d; transition: transform .8s var(--sale); }
@@ -112,17 +136,6 @@ a { color: inherit; }
 }
 .pantalla img { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; aspect-ratio: 393 / 793; opacity: 0; transition: opacity .45s ease, transform .6s var(--sale); transform: scale(1.02); }
 .pantalla img.activa { opacity: 1; transform: scale(1); }
-/* cuando suena la sirena: una luz roja late detrás del teléfono, como la de una sirena, y el teléfono se
-   enciende con un borde rojo (sin temblores ni dedo). La luz es un óvalo alto: lo que se ve es el anillo que
-   sobresale del teléfono, por eso es fuerte también en las orillas */
-.escena::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 190vw); height: min(1040px, 150%); translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 52, 40, .9) 0%, rgba(255, 52, 40, .62) 50%, rgba(230, 40, 30, .28) 74%, rgba(217, 42, 33, 0) 100%);
-  opacity: 0; transition: opacity .6s ease; pointer-events: none; }
-.escena.sirena::before { opacity: 1; animation: sirena 1.1s ease-in-out infinite; }
-@keyframes sirena { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .45; scale: .9; } }
-#telefono-heroe { transition: box-shadow .5s ease; }
-.escena.sirena #telefono-heroe { box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000,
-  0 0 0 4px rgba(255, 59, 48, .95), 0 0 36px 6px rgba(255, 59, 48, .7); }
 
 /* el aviso que baja (el mismo texto que manda la alarma) */
 .aviso { position: absolute; z-index: 5; top: 7%; left: 50%; width: min(340px, 86vw); translate: -50% 0; display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center;

@@ -50,6 +50,52 @@
   /* ── Lo que aparece al bajar ── */
   for (const el of $$('.revela')) alVer(el, (x) => x.classList.add('visto'));
 
+  /* ── El video del banner ──
+     Arranca solo, sin sonido y en bucle, y solo corre mientras se ve (ahorra datos y batería).
+     «Escuchar» lo empieza de nuevo con la voz; al terminar vuelve a correr sin sonido.
+     Con «reducir movimiento» no arranca solo: el botón dice «Ver el video». */
+  const video = $('#video-blok');
+  const escuchar = $('#escuchar');
+  if (video && escuchar) {
+    video.removeAttribute('controls');   // sin JavaScript se quedan los controles del navegador
+    escuchar.hidden = false;
+    const textoBoton = $('.escuchar-texto', escuchar);
+    const iconoBoton = $('use', escuchar);
+    const pintarBoton = () => {
+      const conVoz = !video.muted && !video.paused;
+      escuchar.setAttribute('aria-pressed', String(conVoz));
+      textoBoton.textContent = conVoz ? 'Quitar el sonido' : (quieto && video.paused ? 'Ver el video' : 'Escuchar');
+      iconoBoton.setAttribute('href', conVoz ? '#i-silencio' : '#i-sonido');
+    };
+    const conSonido = () => {
+      video.currentTime = 0;
+      video.muted = false;
+      video.loop = false;
+      video.play().catch(() => {});
+    };
+    const sinSonido = () => {
+      video.muted = true;
+      video.loop = true;
+      if (quieto) video.pause();
+    };
+    escuchar.addEventListener('click', () => { (video.muted || video.paused ? conSonido : sinSonido)(); pintarBoton(); });
+    video.addEventListener('click', () => escuchar.click());
+    video.addEventListener('ended', () => {
+      video.muted = true;
+      video.loop = true;
+      if (!quieto) video.play().catch(() => {});
+      pintarBoton();
+    });
+    ['play', 'pause', 'volumechange'].forEach((ev) => video.addEventListener(ev, pintarBoton));
+    if (!quieto) {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) video.play().catch(() => {});
+        else if (video.muted) video.pause();
+      }, { threshold: 0.2 }).observe(video);
+    }
+    pintarBoton();
+  }
+
   if (quieto) return;  // de aquí para abajo, solo movimiento
 
   /* ── Titulares que se escriben letra por letra ── */
@@ -211,22 +257,18 @@
     $$('.momento').forEach((m) => io.observe(m));
   }
 
-  /* ── El héroe: la app cuenta su propia historia ──
-     vigila → ve a alguien («¿Eres tú?») → no lo conoce (rojo, sirena y aviso) → apagas la sirena → vigila otra vez. */
+  /* ── El héroe: la pantalla del video en 3D ──
+     inclinada al cargar, se endereza al bajar; en computadora sigue un poco al mouse; con la voz se pone derecha. */
   const escena = $('#escena');
-  if (escena) {
-    const pantallas = $$('.pantalla img', escena);
-    const aviso = $('#aviso-heroe');
+  const pantallaVideo = $('#video-heroe');
+  if (escena && pantallaVideo) {
     let enPantalla = true;
     new IntersectionObserver(([e]) => { enPantalla = e.isIntersecting; }).observe(escena);
-
-    // Teléfono en 3D: inclinado al cargar, se endereza al bajar; en computadora sigue al mouse
-    const tel = $('#telefono-heroe');
     const ancho = matchMedia('(min-width: 980px)');
     const conMouse = matchMedia('(hover: hover) and (pointer: fine)');
     const limitar = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
     let mx = 0, my = 0;
-    let gx = 8, gy = -24, gz = 2;  // giro actual, en grados
+    let gx = 6, gy = -16, gz = 1;  // giro actual, en grados
     const heroe = escena.closest('.heroe') || escena;
     heroe.addEventListener('pointermove', (e) => {
       if (!conMouse.matches) return;
@@ -239,44 +281,22 @@
       if (enPantalla && !document.hidden) {
         const r = escena.getBoundingClientRect();
         const d = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;  // + = más abajo del centro
-        // computadora: derecho cuando ya bajaste un poco; celular: derecho al llegar al centro
-        const p = ancho.matches ? limitar(-d / 0.35, 0, 1) : limitar(1 - d / 0.5, 0, 1);
-        const ox = 8 * (1 - p) - my * 5;
-        const oy = -24 * (1 - p) + mx * 8;
-        const oz = 2 * (1 - p);
+        // computadora: derecha cuando ya bajaste un poco; celular: derecha al llegar al centro; con voz: derecha
+        let p = ancho.matches ? limitar(-d / 0.35, 0, 1) : limitar(1 - d / 0.5, 0, 1);
+        const conVoz = video && !video.muted && !video.paused;
+        if (conVoz) p = 1;
+        const [ix, iy, iz] = ancho.matches ? [6, -16, 1] : [4, -9, 0];
+        const m = conVoz ? 0.4 : 1;  // con voz casi no se mueve con el mouse
+        const ox = ix * (1 - p) - my * 4 * m;
+        const oy = iy * (1 - p) + mx * 6 * m;
+        const oz = iz * (1 - p);
         gx += (ox - gx) * 0.08;
         gy += (oy - gy) * 0.08;
         gz += (oz - gz) * 0.08;
-        tel.style.transform = `rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg) rotateZ(${gz.toFixed(2)}deg)`;
+        pantallaVideo.style.transform = `rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg) rotateZ(${gz.toFixed(2)}deg)`;
       }
       requestAnimationFrame(girar);
     };
     requestAnimationFrame(girar);
-
-    const mostrar = (nombre) => pantallas.forEach((img) => img.classList.toggle('activa', img.dataset.p === nombre));
-    const turno = async (ms) => {
-      await espera(ms);
-      while (!enPantalla || document.hidden) await espera(400);
-    };
-    (async () => {
-      for (let vuelta = 0; ; vuelta++) {
-        if (vuelta) mostrar('inicio');
-        await turno(2800);
-        // La cámara ve a alguien: pita y espera una cara de la familia
-        mostrar('aviso');
-        await turno(2400);
-        // No la reconoce: suena la sirena (una luz roja late detrás del teléfono) y te llega el aviso
-        mostrar('alerta');
-        escena.classList.add('sirena');
-        await espera(350);
-        aviso.classList.add('visible');
-        await turno(3600);
-        // La apagas desde el celular: se va la luz roja y vuelve a vigilar
-        aviso.classList.remove('visible');
-        escena.classList.remove('sirena');
-        mostrar('revisada');
-        await turno(2600);
-      }
-    })();
   }
 })();

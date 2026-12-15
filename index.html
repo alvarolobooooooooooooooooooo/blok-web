@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BloK — Una cámara que conoce a tu familia</title>
-<meta name="claude:search" content="Página de venta de BloK, cámaras de seguridad que reconocen la cara de la familia y avisan al celular si llega un extraño. Se baja por la página y un teléfono muestra la app real: vigilando, «¿Eres tú?», la alerta roja con la sirena, la familia, el historial y la ayuda paso a paso. Tiene los planes con sus precios en lempiras y una comparación con lo que cuesta una cámara profesional. Diseño negro, gris claro y verde neón, como una landing de producto.">
+<meta name="claude:search" content="Página de venta de BloK, cámaras de seguridad que reconocen la cara de la familia y avisan al celular si llega un extraño. Arriba, en el banner negro, un video corto (45 s) explica BloK; arranca sin sonido y tiene el botón «Escuchar». Más abajo un teléfono muestra la app real: vigilando, «¿Eres tú?», la alerta roja con la sirena, la familia, el historial y la ayuda paso a paso. Tiene los planes con sus precios en lempiras y una comparación con lo que cuesta una cámara profesional. Diseño negro, gris claro y verde neón, como una landing de producto.">
 
 <meta name="description" content="Cámaras que reconocen la cara de tu familia. Si llega alguien que no conocen, suena la sirena y te avisan al celular, estés donde estés. Desde L 599 al mes.">
 <meta name="theme-color" content="#000000">
@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="estilos.css?v=7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -35,6 +35,8 @@
     <symbol id="i-mensaje" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
     <symbol id="i-celular" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
     <symbol id="i-camara" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></symbol>
+    <symbol id="i-sonido" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-silencio" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
     <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
   </defs>
 </svg>
@@ -69,20 +71,19 @@
         </div>
       </div>
 
-      <!-- la app de verdad, contando su propia historia: vigila → ve a alguien → no lo conoce (sirena y aviso) → la apagas → vigila -->
-      <div class="escena" id="escena" aria-label="Así se ve la app: la cámara vigila, ve a alguien que no conoce, suena la sirena, te avisa y la apagas desde el celular">
-        <div class="telefono" id="telefono-heroe">
-          <div class="pantalla">
-            <img class="activa" data-p="inicio" src="capturas/inicio-claro.webp?v=1" alt="La app BloK: la cámara está vigilando y se ve quién llegó hoy" width="393" height="793">
-            <img data-p="aviso" src="capturas/aviso-claro.webp?v=1" alt="La app pregunta: ¿Eres tú? La cámara vio a alguien y espera reconocer una cara de la familia" width="393" height="793" loading="lazy">
-            <img data-p="alerta" src="capturas/alerta-claro.webp?v=1" alt="La app en rojo: Persona desconocida, la sirena está sonando, con los botones para apagarla y para llamar" width="393" height="793" loading="lazy">
-            <img data-p="revisada" src="capturas/inicio-revisada-claro.webp?v=1" alt="La app de nuevo vigilando, con la alerta ya revisada" width="393" height="793" loading="lazy">
-            <div class="aviso" id="aviso-heroe" role="presentation">
-              <span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span>
-              <span class="aviso-cuerpo"><span class="aviso-arriba"><strong>⚠️ Persona desconocida</strong><small>ahora</small></span><p>Casa · 9:53 p. m. La cámara no la reconoce. Toca para ver la foto y llamar a la caseta o al 911.</p></span>
-            </div>
-          </div>
-        </div>
+      <!-- el video de BloK (45 s): arranca solo, sin sonido y en bucle; «Escuchar» lo empieza de nuevo con la voz.
+           Va en una pantalla clara (el mismo material del teléfono), inclinada en 3D mirando al título -->
+      <div class="escena" id="escena">
+        <figure class="pantalla-video" id="video-heroe">
+          <video id="video-blok" muted playsinline loop preload="metadata" controls poster="video/blok-portada.webp?v=1" width="1280" height="720"
+            aria-label="Video de BloK: la cámara conoce a tu familia; si llega alguien que no conoce, suena la sirena y te avisa al celular. Si pasa tu perro o un carro, no suena.">
+            <source src="video/blok-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
+            <source src="video/blok-1080.mp4?v=1" type="video/mp4">
+          </video>
+          <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
+            <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
+          </button>
+        </figure>
       </div>
     </div>
   </section>
@@ -412,6 +413,6 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=3" defer></script>
+<script src="landing.js?v=4" defer></script>
 </body>
 </html>

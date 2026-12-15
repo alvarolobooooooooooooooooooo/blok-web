@@ -215,11 +215,6 @@
     });
   }
 
-  /* ── La luz de Gemini (colores BloK) alrededor de cada teléfono: detrás del marco, girando ── */
-  for (const tel of $$('.telefono')) {
-    tel.insertAdjacentHTML('afterbegin', '<span class="luz-tel luz-tel--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-tel" aria-hidden="true"><span class="luz-giro"></span></span>');
-  }
-
   /* ── Qué trae: cámara → BloK → celular se dibujan, y un pulso lleva el aviso ── */
   const kit = $('[data-dibuja-kit]');
   if (kit) {

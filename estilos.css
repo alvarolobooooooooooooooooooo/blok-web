@@ -377,9 +377,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .rejilla > :nth-child(5)::after { animation-delay: -3.9s; }
 .rejilla > :nth-child(6)::after { animation-delay: -6.4s; }
 .rejilla > :nth-child(7)::after { animation-delay: -0.6s; }
-/* teléfonos: la luz va DETRÁS del marco (como la del video): solo se ve el borde y su brillo en el negro */
-.luz-tel { position: absolute; inset: -3px; border-radius: 16.4% / 7.8%; overflow: hidden; pointer-events: none; transform: translateZ(-1px); }
-.luz-tel--brillo { inset: -12px; border-radius: 18% / 9%; filter: blur(18px); opacity: .8; transform: translateZ(-2px); }
+/* teléfonos: SIN luz (usuario, 2026-12-15: «mejor quítala»). Solo el video del banner y las tarjetas la llevan. */
 
 /* íconos de las tarjetas vivos: ya dibujados, se borran y se vuelven a dibujar en bucle, y su cuadrito brilla despacio */
 .dibujo.vivo { animation: brillo-cuadro 4s ease-in-out infinite; }

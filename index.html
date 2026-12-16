@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BloK — Una cámara que conoce a tu familia</title>
-<meta name="claude:search" content="Página de venta de BloK, cámaras de seguridad que reconocen la cara de la familia y avisan al celular si llega un extraño. Arriba, en el banner negro, un video corto (45 s) explica BloK; suena al entrar (o al primer toque, si el navegador no deja) y tiene el botón «Quitar el sonido». Más abajo un teléfono muestra la app real: vigilando, «¿Eres tú?», la alerta roja con la sirena, la familia, el historial y la ayuda paso a paso. Tiene los planes con sus precios en lempiras y el contrato de 12 meses y una comparación con lo que cuesta una cámara profesional. Diseño negro, gris claro y verde neón, como una landing de producto.">
+<meta name="claude:search" content="Página de venta de BloK, cámaras de seguridad que reconocen la cara de la familia y avisan al celular si llega un extraño. Arriba, en el banner negro, un video corto (42 s) explica qué es BloK (la precisión de una cámara profesional que reconoce caras, por mucho menos) y qué incluye la mensualidad; suena al entrar (o al primer toque, si el navegador no deja) y tiene el botón «Quitar el sonido». En «Cómo funciona» hay otro video (45 s) que lo muestra paso a paso. Más abajo un teléfono muestra la app real: vigilando, «¿Eres tú?», la alerta roja con la sirena, la familia, el historial y la ayuda paso a paso. Tiene los planes con sus precios en lempiras y el contrato de 12 meses y una comparación con lo que cuesta una cámara profesional. Diseño negro, gris claro y verde neón, como una landing de producto.">
 
 <meta name="description" content="Cámaras que reconocen la cara de tu familia. Si llega alguien que no conocen, suena la sirena y te avisan al celular, estés donde estés. Desde L 599 al mes.">
 <meta name="theme-color" content="#000000">
@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=13">
+<link rel="stylesheet" href="estilos.css?v=14">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -72,15 +72,15 @@
         </div>
       </div>
 
-      <!-- el video de BloK (45 s): al entrar suena (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga.
+      <!-- el video de BloK (42 s, qué es BloK y qué incluye la mensualidad): al entrar suena (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga.
            Va en una pantalla clara (el mismo material del teléfono), inclinada en 3D mirando al título -->
       <div class="escena" id="escena">
         <figure class="pantalla-video" id="video-heroe">
           <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
-          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-portada.webp?v=1" width="1280" height="720"
-            aria-label="Video de BloK: la cámara conoce a tu familia; si llega alguien que no conoce, suena la sirena y te avisa al celular. Si pasa tu perro o un carro, no suena.">
-            <source src="video/blok-720.mp4?v=3" type="video/mp4" media="(max-width: 979.98px)">
-            <source src="video/blok-1080.mp4?v=3" type="video/mp4">
+          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-que-es-portada.webp?v=1" width="1280" height="720"
+            aria-label="Video de BloK: no es solo una cámara. Una cámara profesional que reconoce caras cuesta más de 40,000 lempiras; BloK le da esa misma precisión a cámaras que cuestan mucho menos. No las compras: pagas una mensualidad que incluye las cámaras, el mini router, la vigilancia inteligente y la app para toda la familia, y si algo falla lo arreglamos gratis.">
+            <source src="video/blok-que-es-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
+            <source src="video/blok-que-es-1080.mp4?v=1" type="video/mp4">
           </video>
           <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
             <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
@@ -127,6 +127,21 @@
           <p>Suena la sirena y te llega un aviso al celular, aunque estés lejos de la casa.</p>
         </li>
       </ol>
+
+      <!-- el video de cómo funciona (45 s): el primer explicativo. Con los controles del navegador: suena cuando se le da play -->
+      <figure class="video-funciona revela">
+        <figcaption class="video-funciona-titulo">Míralo funcionar, <span class="esp">en 45 segundos.</span></figcaption>
+        <div class="caja-video">
+          <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
+          <div class="marco-video">
+            <video id="video-funciona" controls playsinline preload="none" poster="video/blok-funciona-portada.webp?v=1" width="1280" height="720"
+              aria-label="Video de cómo funciona BloK: agregas a tu familia y la cámara la reconoce; si llega alguien que no conoce, suena la sirena y te avisa al celular. Si pasa tu perro o un carro, no suena.">
+              <source src="video/blok-funciona-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
+              <source src="video/blok-funciona-1080.mp4?v=1" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -417,6 +432,6 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=8" defer></script>
+<script src="landing.js?v=9" defer></script>
 </body>
 </html>

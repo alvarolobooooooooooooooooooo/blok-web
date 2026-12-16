@@ -93,7 +93,9 @@
       video.loop = true;
       if (quieto) video.pause();
     };
+    const funciona = $('#video-funciona');   // el video de «Cómo funciona»: si le dan play, el del banner se calla y se pausa
     escuchar.addEventListener('click', () => {
+      if (funciona && !funciona.paused) funciona.pause();
       decidio = true;
       esperaToque = false;
       if (video.muted || video.paused) conSonido(); else sinSonido();
@@ -105,11 +107,12 @@
     // El primer toque en cualquier parte de la página prende el sonido (el botón y el video hacen lo suyo)
     const alPrimerToque = (e) => {
       if (!esperaToque || decidio || quieto) return;
-      if (escuchar.contains(e.target) || e.target === video) return;
+      if (escuchar.contains(e.target) || e.target === video || (funciona && funciona.contains(e.target))) return;
       esperaToque = false;
       conSonido();
     };
     ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alPrimerToque, { capture: true, passive: true }));
+    if (funciona) funciona.addEventListener('play', () => { decidio = true; esperaToque = false; video.muted = true; video.pause(); pintarBoton(); });
     if (!quieto) {
       conSonido(false);  // de una vez al abrir (el banner es lo primero que se ve)
       let primera = true;

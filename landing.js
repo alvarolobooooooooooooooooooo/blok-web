@@ -50,79 +50,93 @@
   /* ── Lo que aparece al bajar ── */
   for (const el of $$('.revela')) alVer(el, (x) => x.classList.add('visto'));
 
-  /* ── El video del banner ──
-     Pedido del usuario (2026-12-15): al entrar el video SUENA, para llamar la atención, y el visitante lo apaga con
-     «Quitar el sonido». Los navegadores no dejan sonar sin un toque antes (el iPhone nunca): si lo bloquean, arranca en
-     silencio y el sonido se prende con el primer toque en cualquier parte de la página, desde el principio.
-     Al terminar con sonido sigue en bucle sin sonido. Sin sonido, solo corre mientras se ve (ahorra datos y batería).
-     Con «reducir movimiento» no arranca solo: el botón dice «Ver el video». */
-  const video = $('#video-blok');
-  const escuchar = $('#escuchar');
-  if (video && escuchar) {
-    video.removeAttribute('controls');   // sin JavaScript se quedan los controles del navegador
-    escuchar.hidden = false;
-    const textoBoton = $('.escuchar-texto', escuchar);
-    const iconoBoton = $('use', escuchar);
-    let esperaToque = false;  // el navegador no dejó sonar: suena al primer toque en la página
-    let decidio = false;      // el visitante ya quitó o puso el sonido con el botón: no se le vuelve a prender
-    const pintarBoton = () => {
-      const conVoz = !video.muted && !video.paused;
-      escuchar.setAttribute('aria-pressed', String(conVoz));
-      textoBoton.textContent = conVoz ? 'Quitar el sonido' : (quieto && video.paused ? 'Ver el video' : esperaToque ? 'Toca para escuchar' : 'Escuchar');
-      escuchar.classList.toggle('llamando', esperaToque && !conVoz);
-      iconoBoton.setAttribute('href', conVoz ? '#i-silencio' : '#i-sonido');
+  /* ── Los dos videos: el del banner y el de «Cómo funciona» ──
+     Los dos funcionan igual (usuario, 2026-12-15): arrancan solos cuando se ven, CON sonido; si el navegador no deja
+     sonar sin un toque antes (el iPhone nunca deja), arrancan en silencio y el sonido se prende con el siguiente toque en
+     cualquier parte de la página, desde el principio. Solo corre UNO a la vez: en cuanto uno empieza, el otro se para en
+     ese mismo momento («si no, es un relajo»). «Quitar el sonido» en cualquiera se respeta: ya no se prende solo. Al
+     terminar con sonido sigue en bucle sin sonido. Sin sonido, solo corre mientras se ve (ahorra datos y batería).
+     Con «reducir movimiento» no arrancan solos: el botón dice «Ver el video». */
+  const video = $('#video-blok');        // (el 3D del banner lo usa más abajo)
+  const videos = [['#video-blok', '#escuchar'], ['#video-funciona', '#escuchar-2']]
+    .map(([v, b]) => ({ v: $(v), b: $(b), empezo: false, bloqueado: false })).filter((x) => x.v && x.b);
+  if (videos.length) {
+    let sinVoz = false;                  // el visitante quitó el sonido con un botón: ya no se le prende solo
+    let activo = videos[0];              // el que está a la vista: el único que corre
+    const pintar = (x) => {
+      const conVoz = !x.v.muted && !x.v.paused;
+      x.b.setAttribute('aria-pressed', String(conVoz));
+      $('.escuchar-texto', x.b).textContent = conVoz ? 'Quitar el sonido' : (quieto && x.v.paused ? 'Ver el video' : x.bloqueado ? 'Toca para escuchar' : 'Escuchar');
+      x.b.classList.toggle('llamando', x.bloqueado && !conVoz);
+      $('use', x.b).setAttribute('href', conVoz ? '#i-silencio' : '#i-sonido');
     };
-    const enSilencio = () => {
-      video.muted = true;
-      video.loop = true;
-      if (!quieto) video.play().catch(() => {});
-      pintarBoton();
+    const pintarTodos = () => videos.forEach(pintar);
+    const pararOtros = (x) => videos.forEach((o) => { if (o !== x && !o.v.paused) o.v.pause(); });
+    const enSilencio = (x) => {
+      x.v.muted = true;
+      x.v.loop = true;
+      if (!quieto && x === activo) x.v.play().catch(() => {});
+      pintarTodos();
     };
-    // Con sonido, desde el principio. Si el navegador no lo deja (no hubo toque), sigue en silencio y espera el toque
-    const conSonido = (desdeInicio = true) => {
-      if (desdeInicio) video.currentTime = 0;
-      video.muted = false;
-      video.loop = false;
-      return video.play().then(() => { esperaToque = false; pintarBoton(); }).catch(() => {
-        esperaToque = true;
-        enSilencio();
+    // Con sonido, desde el principio. Si el navegador no lo deja, sigue en silencio y espera un toque en la página
+    const conSonido = (x, desdeInicio = true) => {
+      activo = x;
+      pararOtros(x);
+      if (desdeInicio) x.v.currentTime = 0;
+      x.v.muted = false;
+      x.v.loop = false;
+      return x.v.play().then(() => { x.bloqueado = false; pintarTodos(); }).catch(() => { x.bloqueado = true; enSilencio(x); });
+    };
+    // Al quedar a la vista: la primera vez arranca desde el principio (con sonido si se puede); después sigue donde iba
+    const empezar = (x) => {
+      activo = x;
+      pararOtros(x);
+      if (!x.empezo) {
+        x.empezo = true;
+        if (sinVoz) enSilencio(x); else conSonido(x);
+      } else x.v.play().catch(() => {});
+    };
+    videos.forEach((x) => {
+      x.v.removeAttribute('controls');   // sin JavaScript se quedan los controles del navegador
+      x.b.hidden = false;
+      x.b.addEventListener('click', () => {
+        if (x.v.muted || x.v.paused) { sinVoz = false; x.empezo = true; conSonido(x); }
+        else { sinVoz = true; x.v.muted = true; x.v.loop = true; if (quieto) x.v.pause(); }
+        pintarTodos();
       });
-    };
-    const sinSonido = () => {
-      video.muted = true;
-      video.loop = true;
-      if (quieto) video.pause();
-    };
-    const funciona = $('#video-funciona');   // el video de «Cómo funciona»: si le dan play, el del banner se calla y se pausa
-    escuchar.addEventListener('click', () => {
-      if (funciona && !funciona.paused) funciona.pause();
-      decidio = true;
-      esperaToque = false;
-      if (video.muted || video.paused) conSonido(); else sinSonido();
-      pintarBoton();
+      x.v.addEventListener('click', () => x.b.click());
+      x.v.addEventListener('ended', () => enSilencio(x));
+      // en cuanto uno empieza a correr, el otro se para
+      x.v.addEventListener('play', () => { activo = x; pararOtros(x); });
+      ['play', 'pause', 'volumechange'].forEach((ev) => x.v.addEventListener(ev, pintarTodos));
     });
-    video.addEventListener('click', () => escuchar.click());
-    video.addEventListener('ended', enSilencio);
-    ['play', 'pause', 'volumechange'].forEach((ev) => video.addEventListener(ev, pintarBoton));
-    // El primer toque en cualquier parte de la página prende el sonido (el botón y el video hacen lo suyo)
-    const alPrimerToque = (e) => {
-      if (!esperaToque || decidio || quieto) return;
-      if (escuchar.contains(e.target) || e.target === video || (funciona && funciona.contains(e.target))) return;
-      esperaToque = false;
-      conSonido();
+    // Un toque en cualquier parte de la página prende el sonido del que está corriendo (si el navegador lo había callado)
+    const alTocar = (e) => {
+      const x = activo;
+      if (sinVoz || quieto || !x.bloqueado) return;
+      if (videos.some((o) => o.b.contains(e.target) || e.target === o.v)) return;   // el botón y el video hacen lo suyo
+      x.bloqueado = false;
+      conSonido(x);
     };
-    ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alPrimerToque, { capture: true, passive: true }));
-    if (funciona) funciona.addEventListener('play', () => { decidio = true; esperaToque = false; video.muted = true; video.pause(); pintarBoton(); });
+    ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alTocar, { capture: true, passive: true }));
     if (!quieto) {
-      conSonido(false);  // de una vez al abrir (el banner es lo primero que se ve)
-      let primera = true;
-      new IntersectionObserver(([e]) => {
-        if (primera) { primera = false; return; }
-        if (e.isIntersecting) video.play().catch(() => {});
-        else if (video.muted) video.pause();
-      }, { threshold: 0.2 }).observe(video);
+      empezar(videos[0]);   // el del banner, de una vez al abrir (es lo primero que se ve)
+      new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          const x = videos.find((o) => o.v === e.target);
+          if (e.intersectionRatio >= 0.5) { if (x !== activo || x.v.paused) empezar(x); }
+          else if (!e.isIntersecting && x.v.muted) x.v.pause();
+        });
+      }, { threshold: [0, 0.5] }).observe(videos[0].v);
+      if (videos[1]) new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          const x = videos[1];
+          if (e.intersectionRatio >= 0.5) { if (x !== activo || x.v.paused) empezar(x); }
+          else if (!e.isIntersecting && x.v.muted) x.v.pause();
+        });
+      }, { threshold: [0, 0.5] }).observe(videos[1].v);
     }
-    pintarBoton();
+    pintarTodos();
   }
 
   if (quieto) return;  // de aquí para abajo, solo movimiento

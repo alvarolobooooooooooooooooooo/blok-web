@@ -411,7 +411,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .marco-video { position: relative; padding: 9px; border-radius: 30px;
   background: linear-gradient(110deg, #f7f7f7 0%, #e4e4e4 38%, #d6d6d6 62%, #ececec 100%);
   box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000; }
-.marco-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #e1e2de; object-fit: cover; }
+.marco-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #e1e2de; object-fit: cover; cursor: pointer; }
 @media (max-width: 979.98px) {
   .marco-video { padding: 6px; border-radius: 22px; }
   .marco-video video { border-radius: 16px; }

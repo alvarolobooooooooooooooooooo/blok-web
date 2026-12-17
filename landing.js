@@ -417,6 +417,7 @@
       const lista = [{ y: 0, inicio: true }];
       for (const el of document.querySelectorAll(PARADAS)) {
         if (!el.offsetParent) continue;                                     // escondido (p. ej. solo en celular)
+        if (el.closest('.vidrio-cabecera')) continue;                       // la copia del vidrio de la barra no cuenta
         const y = el.matches('.momento') ? yDe(el) + el.offsetHeight / 2 - H / 2 : yDe(el) - arriba;
         lista.push({ y: Math.round(Math.max(0, Math.min(max, y))), inicio: el.matches(INICIOS), paso: el.matches('.momento') });
       }
@@ -682,5 +683,215 @@
   };
   // cuando ya cargó la página y las letras (así no compite con lo de arriba)
   const listo = () => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(empezar, 300));
+  if (document.readyState === 'complete') listo(); else addEventListener('load', listo, { once: true });
+})();
+
+/* ── La barra de arriba, de vidrio líquido (2026-12-17): la orilla dobla lo que pasa por detrás, IGUAL en Safari/iPhone y Chrome ──
+   Safari no deja deformar lo que hay DETRÁS de un elemento (backdrop-filter con filtros SVG solo existe en Chrome), pero sí lo
+   que va DENTRO (filter: url()). Por eso una capa fija, pegada justo debajo de la barra, lleva una COPIA de lo que pasa por
+   detrás (solo las secciones que en ese momento cruzan la barra), alineada con la de verdad, y a esa capa se le pone el filtro:
+   la orilla casi nítida que dobla y el centro casi sin desenfoque (nada se oscurece: el menú se lee por la sombra fina de sus letras). La capa va al FINAL
+   del body (así el código de la página nunca encuentra la copia antes que lo de verdad) y es inerte. Safari no mete en el
+   filtro nada que vaya en una capa aparte de la tarjeta gráfica: en la copia los videos y los canvas van como imagen (los
+   videos se refrescan mientras pasan por detrás), lo 3D va plano y sin will-change, y no hay animaciones. Con «reducir
+   transparencia» se queda la barra esmerilada de siempre. */
+(() => {
+  const barra = document.querySelector('.cabecera .envoltura');
+  const principal = document.getElementById('inicio');
+  if (!barra || !principal || !window.matchMedia) return;
+  if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+
+  // el centro casi sin desenfoque (usuario: «lo que se le pone atrás para que se pueda leer el texto no se tiene que notar»);
+  // el menú se lee por la sombra fina de sus letras (estilos.css), no por oscurecer el vidrio
+  const BLUR = 0.4, CENTRO = 1.6, FUERZA = 14, BISEL = 24;   // px de CSS; con fuerza 17 y bisel 22 la orilla se plegaba (mosaico)
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute; width:0; height:0; overflow:hidden';
+  const capa = document.createElement('div');
+  capa.className = 'vidrio-cabecera';
+  capa.setAttribute('aria-hidden', 'true');
+  capa.setAttribute('inert', '');
+  const lienzo = document.createElement('div');
+  lienzo.className = 'vidrio-copia';
+  capa.appendChild(lienzo);
+  // debajo, el mismo vidrio casi sin desenfoque pero sin la orilla que dobla (backdrop-filter: lo mueve la tarjeta gráfica, sin
+  // retraso): es lo que se ve cuando se sube o se baja rápido, mientras la copia se esconde (usuario: «si le hago para arriba y
+  // abajo rápido se ve el delay»). Con el mismo desenfoque que el vidrio, el cambio casi no se nota («el blur se quita con delay»)
+  const base = document.createElement('div');
+  base.className = 'vidrio-cabecera-base';
+  base.setAttribute('aria-hidden', 'true');
+  document.body.append(svg, base, capa);
+
+  const sdfPildora = (hw, hh, r) => (x, y) => { const qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r);
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+  const pintarMapa = (W, H, pintar) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), img = g.createImageData(W, H);
+    pintar(img.data); g.putImageData(img, 0, 0); return c.toDataURL();
+  };
+  // en la orilla, cada punto toma la imagen de más adentro (fuerte en el borde, nada pasado el bisel); R = x, G = y, 128 = quieto
+  const mapa = (W, H, r, bisel, S) => pintarMapa(W, H, (d) => {
+    const sdf = sdfPildora(W / 2, H / 2, r);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = i + 0.5 - W / 2, y = j + 0.5 - H / 2, k = (j * W + i) * 4, sd = sdf(x, y);
+      let dx = 0, dy = 0;
+      if (sd < 0 && -sd < bisel) {
+        const nx = sdf(x + 0.5, y) - sdf(x - 0.5, y), ny = sdf(x, y + 0.5) - sdf(x, y - 0.5), nl = Math.hypot(nx, ny) || 1;
+        const m = FUERZA * Math.pow(1 + sd / bisel, 2.2);
+        dx = -nx / nl * m; dy = -ny / nl * m;
+      }
+      d[k] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + dx / S)));
+      d[k + 1] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + dy / S)));
+      d[k + 2] = 128; d[k + 3] = 255;
+    }
+  });
+  // el centro esmerilado: 0 en la orilla, sube suave entre el 55 % y el 100 % del bisel
+  const mascara = (W, H, r, bisel) => pintarMapa(W, H, (d) => {
+    const sdf = sdfPildora(W / 2, H / 2, r);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const t = Math.min(1, Math.max(0, (-sdf(i + 0.5 - W / 2, j + 0.5 - H / 2) - bisel * 0.55) / (bisel * 0.45))), k = (j * W + i) * 4;
+      d[k] = d[k + 1] = d[k + 2] = 255; d[k + 3] = Math.round(255 * t * t * (3 - 2 * t));
+    }
+  });
+
+  // la capa, a la medida y en el lugar exacto de la barra; el filtro, a esa medida
+  let n = 0, medida = '', caja = null;
+  const armar = () => {
+    caja = barra.getBoundingClientRect();
+    for (const e of [capa, base]) {
+      e.style.left = caja.left + 'px'; e.style.top = caja.top + 'px'; e.style.width = caja.width + 'px'; e.style.height = caja.height + 'px';
+    }
+    const W = Math.round(caja.width), H = Math.round(caja.height);
+    if (!W || !H || medida === W + 'x' + H) return;
+    medida = W + 'x' + H;
+    const r = H / 2, bisel = Math.min(BISEL, r - 2), S = 2 * FUERZA + 4, id = 'vidrio-cabecera-' + (++n);
+    // zona del filtro en proporción a la caja (Safari mide las coordenadas de página distinto que Chrome); los mapas la llenan solos
+    svg.innerHTML = `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">` +
+      `<feGaussianBlur in="SourceGraphic" stdDeviation="${BLUR}" edgeMode="duplicate" result="b"/>` +
+      `<feImage href="${mapa(W, H, r, bisel, S)}" preserveAspectRatio="none" result="m"/>` +
+      `<feDisplacementMap in="b" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
+      `<feGaussianBlur in="SourceGraphic" stdDeviation="${CENTRO}" edgeMode="duplicate" result="e"/>` +
+      `<feImage href="${mascara(W, H, r, bisel)}" preserveAspectRatio="none" result="k"/>` +
+      `<feComposite in="e" in2="k" operator="in" result="c"/>` +
+      `<feMerge result="t"><feMergeNode in="d"/><feMergeNode in="c"/></feMerge>` +
+      `<feColorMatrix in="t" type="saturate" values="1.5"/></filter>`;
+    capa.style.filter = `url(#${id})`;
+    barra.classList.add('liquido');
+  };
+
+  // ── la copia: solo las secciones que cruzan la barra ──
+  let medidas = [];
+  const medir = () => { medidas = [...principal.children].map((s) => { const r = s.getBoundingClientRect(); return [s, r.top + scrollY, r.bottom + scrollY]; }); };
+  const cruzan = () => {
+    const a = scrollY + caja.top - 40, b = scrollY + caja.bottom + 40;
+    return medidas.filter(([, t, f]) => f > a && t < b && f > t).map(([s]) => s);
+  };
+  let copiadas = [], y0 = 0, pares = [], fijos = [];
+  const comoImagen = (orig, clon, src) => {
+    const cs = getComputedStyle(orig), img = document.createElement('img');
+    img.alt = ''; img.className = clon.className;
+    for (const p of ['position', 'top', 'left', 'right', 'bottom', 'margin', 'display', 'opacity', 'z-index', 'object-fit', 'object-position', 'border-radius', 'box-shadow'])
+      img.style.setProperty(p, cs.getPropertyValue(p));
+    img.style.width = orig.offsetWidth + 'px'; img.style.height = orig.offsetHeight + 'px';
+    if (img.style.display === 'inline') img.style.display = 'block';
+    if (src) img.src = src;
+    clon.replaceWith(img);
+    return img;
+  };
+  const cuadro = (video, ancho) => {
+    try {
+      if (!video.videoWidth) return video.poster || '';
+      const c = document.createElement('canvas'), k = ancho / video.videoWidth;
+      c.width = Math.max(1, Math.round(ancho)); c.height = Math.max(1, Math.round(video.videoHeight * k));
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.72);
+    } catch (e) { return video.poster || ''; }
+  };
+  const limpiar = (orig, clon) => {
+    const oT = orig.querySelectorAll('*'), cT = clon.querySelectorAll('*');
+    // lo 3D va plano (una capa 3D Safari no la mete en el filtro); lo «sticky» se acomoda luego a donde está de verdad
+    for (let i = 0; i < oT.length; i++) {
+      const cs = getComputedStyle(oT[i]);
+      if (cs.transform.startsWith('matrix3d')) cT[i].style.transform = 'none';
+      if (cs.position === 'sticky') { cT[i].style.position = 'relative'; cT[i].style.top = '0px'; fijos.push([oT[i], cT[i], 0]); }
+    }
+    orig.querySelectorAll('video').forEach((v, i) => {
+      const img = comoImagen(v, clon.querySelectorAll('video')[0], cuadro(v, v.offsetWidth * 0.75));
+      pares.push([v, img]);
+    });
+    orig.querySelectorAll('canvas').forEach((c) => {
+      let src = ''; try { src = c.toDataURL(); } catch (e) { /* sin copia */ }
+      comoImagen(c, clon.querySelector('canvas'), src);
+    });
+  };
+  const copiar = () => {
+    espera = 0;
+    if (!caja) return;
+    if (rapido) { pendiente = true; return; }          // escondida: se copia cuando se vuelva a ver
+    pendiente = false;
+    medir();
+    const secs = cruzan(), cr = capa.getBoundingClientRect();
+    pares = []; fijos = [];
+    const clones = secs.map((s) => {
+      const r = s.getBoundingClientRect(), c = s.cloneNode(true);
+      limpiar(s, c);
+      c.style.position = 'absolute'; c.style.margin = '0';
+      c.style.left = (r.left - cr.left) + 'px'; c.style.top = (r.top - cr.top) + 'px'; c.style.width = r.width + 'px';
+      return c;
+    });
+    lienzo.replaceChildren(...clones);
+    lienzo.style.top = '0px';
+    copiadas = secs; y0 = scrollY;
+    // dónde queda cada «sticky» de la copia dentro de ella (una sola medida; después todo es cuenta)
+    const lr = lienzo.getBoundingClientRect();
+    for (const f of fijos) f[2] = f[1].getBoundingClientRect().top - lr.top;
+    colocar();
+  };
+  let espera = 0, paso = 0;
+  const pedirCopia = () => { if (!espera) espera = setTimeout(copiar, 120); };
+  const colocar = () => {
+    paso = 0;
+    if (!caja) return;
+    const ahora = cruzan();
+    if (ahora.length !== copiadas.length || ahora.some((s, i) => s !== copiadas[i])) { copiar(); return; }
+    const dy = y0 - scrollY;
+    const reales = fijos.map(([o]) => o.getBoundingClientRect().top);   // primero se lee todo, después se escribe
+    lienzo.style.top = dy + 'px';
+    fijos.forEach(([, c, rel], i) => { c.style.top = (reales[i] - (caja.top + dy + rel)) + 'px'; });  // el teléfono de «La app», donde está de verdad
+  };
+  const pedirColocar = () => { if (!paso) paso = requestAnimationFrame(colocar); };
+  // los videos que pasan por detrás se refrescan (unas 7 veces por segundo, solo mientras están ahí y corriendo)
+  setInterval(() => {
+    for (const [v, img] of pares) {
+      if (v.paused || !img.isConnected) continue;
+      const r = v.getBoundingClientRect();
+      if (r.bottom < caja.top - 20 || r.top > caja.bottom + 20) continue;
+      img.src = cuadro(v, v.offsetWidth * 0.75);
+    }
+  }, 140);
+
+  new MutationObserver((cambios) => {
+    if (cambios.some((c) => { const e = c.target.nodeType === 1 ? c.target : c.target.parentElement; return e && copiadas.some((s) => s.contains(e)); })) pedirCopia();
+  }).observe(principal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'src', 'open'] });
+  let rapido = false, pendiente = false, yAnt = scrollY, tAnt = performance.now(), vuelta = 0;
+  const RAPIDO = 0.6;                                  // px por milisegundo (600 px/s): así en el scroll normal nunca se ve la copia atrasada
+  addEventListener('scroll', () => {
+    const t = performance.now(), v = Math.abs(scrollY - yAnt) / Math.max(1, t - tAnt);
+    yAnt = scrollY; tAnt = t;
+    if (v > RAPIDO && !rapido) { rapido = true; capa.classList.add('rapido'); }
+    if (rapido) {
+      clearTimeout(vuelta);
+      vuelta = setTimeout(() => {                       // ya va despacio (o se detuvo): se pone al día y vuelve con un fundido suave
+        rapido = false;
+        if (pendiente) copiar(); else colocar();
+        requestAnimationFrame(() => capa.classList.remove('rapido'));
+      }, 90);
+    }
+    pedirColocar();                                     // también mientras se desvanece: así nunca se ve una imagen congelada
+  }, { passive: true });
+  addEventListener('resize', () => { armar(); pedirCopia(); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => pedirCopia()).observe(principal);   // la página cambió de alto (fotos, letras)
+  const listo = () => { armar(); copiar(); };
   if (document.readyState === 'complete') listo(); else addEventListener('load', listo, { once: true });
 })();

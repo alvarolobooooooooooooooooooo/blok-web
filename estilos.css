@@ -63,6 +63,22 @@ a { color: inherit; }
   color: var(--sobre-negro); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); pointer-events: auto;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .62), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .22),
     0 16px 40px rgba(0, 0, 0, .5); transition: background .4s; }
+/* vidrio líquido de la barra (landing.js): una capa fija pegada debajo lleva la copia de lo que pasa por detrás con el filtro que
+   dobla la orilla (igual en Safari/iPhone y Chrome). Con eso la barra ya no desenfoca ella misma y su tinte es parejo y leve */
+.vidrio-cabecera { position: fixed; z-index: 49; overflow: hidden; border-radius: var(--pildora); pointer-events: none; background: var(--fondo);
+  transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
+/* al subir o bajar rápido, la copia se desvanece y queda el vidrio de abajo (el mismo desenfoque casi nulo, sin la orilla que
+   dobla; va pegado a la página, sin retraso); al ir despacio vuelve con un fundido corto */
+.vidrio-cabecera.rapido { opacity: 0; transition-duration: .1s; }
+.vidrio-cabecera-base { position: fixed; z-index: 48; border-radius: var(--pildora); pointer-events: none;
+  -webkit-backdrop-filter: blur(1.6px) saturate(1.5); backdrop-filter: blur(1.6px) saturate(1.5); }
+.vidrio-copia { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.vidrio-copia, .vidrio-copia * { animation: none !important; transition: none !important; will-change: auto !important; transform-style: flat !important;
+  perspective: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.cabecera .envoltura.liquido { -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)), rgba(12, 12, 12, .16); }
+/* sin franja oscura detrás del menú (usuario: «no se tiene que notar»): las letras llevan una sombra fina pegada, como en el iPhone */
+.cabecera .envoltura.liquido .menu a, .cabecera .envoltura.liquido .marca { text-shadow: 0 0 1px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .55), 0 0 9px rgba(0, 0, 0, .28); }
 /* sobre el vidrio el menú va en blanco con una sombra suave: se lee aunque pase algo claro por detrás */
 .cabecera .menu a { color: rgba(255, 255, 255, .88); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
 .cabecera .menu a:hover { color: #fff; }

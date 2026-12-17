@@ -498,8 +498,7 @@
     if (fecha && fecha.firstChild) fecha.firstChild.nodeValue = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
   } catch (e) { /* se queda la del HTML */ }
 
-  const VIDRIO = { radio: 24, bisel: 18, fuerza: 10, esmerilado: 9 };   // px de CSS; fuerza ≤ bisel/1.8 para que la orilla no se pliegue
-  const TOPE = [0, 0.22, 0.36, 0.45];                                    // lo muy claro detrás del texto baja a ~45 %; lo oscuro queda igual
+  const VIDRIO = { radio: 24, bisel: 18, fuerza: 10, esmerilado: 14 };  // px de CSS; fuerza ≤ bisel/1.8 para que la orilla no se pliegue
   // las luces de la noche: [x, y (fracción del ancho/alto), radio x, radio y (fracción del ancho/alto), color, fuerza, curva]
   const LUCES = [
     [0.50, 0.98, 0.95, 0.62, [46, 217, 1], 0.30, 2.0],
@@ -508,7 +507,6 @@
   ];
   const campana = (t, p) => (t >= 1 ? 0 : Math.pow(1 - t * t, p));
   const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-  const tope = (v) => { const t = Math.min(1, Math.max(0, v / 255)) * 3, k = Math.min(2, t | 0); return 255 * (TOPE[k] + (TOPE[k + 1] - TOPE[k]) * (t - k)); };
 
   // pedacitos: cede el turno al navegador cada ~10 ms
   let reloj = 0;
@@ -621,7 +619,7 @@
       if (yo !== turno) return;
     }
 
-    // 3) el vidrio de cada aviso: la orilla, nítida y doblada; el centro, esmerilado y con lo claro atenuado
+    // 3) el vidrio de cada aviso: la orilla, nítida y doblada; el centro, solo desenfocado (sin oscurecer: «un blur literal»)
     const listos = [];
     for (const av of avisos) {
       const aw = av.offsetWidth, ah = av.offsetHeight;
@@ -648,9 +646,9 @@
           let r0 = 0, g0 = 0, b0 = 0;
           if (m < 1) { r0 = muestra(nitido, w, h, X * s, Y * s, 4, 0); g0 = muestra(nitido, w, h, X * s, Y * s, 4, 1); b0 = muestra(nitido, w, h, X * s, Y * s, 4, 2); }
           if (m > 0) {
-            r0 += (tope(muestra(esmerilado[0], W, H, X, Y, 1, 0)) - r0) * m;
-            g0 += (tope(muestra(esmerilado[1], W, H, X, Y, 1, 0)) - g0) * m;
-            b0 += (tope(muestra(esmerilado[2], W, H, X, Y, 1, 0)) - b0) * m;
+            r0 += (muestra(esmerilado[0], W, H, X, Y, 1, 0) - r0) * m;
+            g0 += (muestra(esmerilado[1], W, H, X, Y, 1, 0) - g0) * m;
+            b0 += (muestra(esmerilado[2], W, H, X, Y, 1, 0) - b0) * m;
           }
           const L = 0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0;            // un poco más de color, como el vidrio de Apple
           o[q] = L + (r0 - L) * 1.4; o[q + 1] = L + (g0 - L) * 1.4; o[q + 2] = L + (b0 - L) * 1.4; o[q + 3] = 255;

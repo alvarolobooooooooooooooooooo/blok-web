@@ -127,6 +127,20 @@ a { color: inherit; }
 /* en computadora la pantalla se sale un poco hacia la derecha, pero nunca más allá del margen de la página
    (en pantallas angostas se queda del ancho de su columna) */
 @media (min-width: 980px) { .pantalla-video { width: clamp(100%, calc(100% + (100vw - var(--ancho)) / 2 - 40px), 114%); justify-self: start; } }
+/* el video del banner es VERTICAL (9:16, como un reel): pantalla angosta y alta, centrada en su columna, con la misma luz
+   y la misma inclinación; en computadora su alto manda (no más de lo que cabe en la pantalla) */
+.pantalla-video.vertical { width: min(78vw, 340px); justify-self: center; border-radius: 34px; }
+.pantalla-video.vertical video { aspect-ratio: 9 / 16; border-radius: 26px; background: #141414; }
+.pantalla-video.vertical .luz-video { border-radius: 37px; }
+.pantalla-video.vertical .luz-video--brillo { border-radius: 44px; }
+@media (min-width: 980px) {
+  .pantalla-video.vertical { width: min(390px, calc((100svh - 190px) * 9 / 16), 100%); justify-self: center; }
+}
+@media (max-width: 979.98px) {
+  .pantalla-video.vertical { border-radius: 26px; }
+  .pantalla-video.vertical video { border-radius: 20px; }
+  .pantalla-video.vertical .luz-video { border-radius: 29px; } .pantalla-video.vertical .luz-video--brillo { border-radius: 36px; }
+}
 /* iPhone (16 o 15 Pro, pantalla de 393×852 pt), igual que en los carruseles de Instagram: marco de titanio de 6 pt + vidrio negro de 7 pt + pantalla de
    393×852 pt (franja de 59 para la hora, la isla, la señal, el wifi y la batería + la app de 393×793), Isla Dinámica de 126×37,
    botones a los lados y la rayita de inicio. --u = 1 pt del teléfono (419 pt de ancho en total) */

@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=15">
+<link rel="stylesheet" href="estilos.css?v=16">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -72,15 +72,16 @@
         </div>
       </div>
 
-      <!-- el video de BloK (42 s, qué es BloK y qué incluye la mensualidad): al entrar suena (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga.
-           Va en una pantalla clara (el mismo material del teléfono), inclinada en 3D mirando al título -->
+      <!-- el video del banner (vertical, 38 s: «Cuidar a tu familia no debería ser un lujo» — qué es BloK): al entrar suena
+           (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga. Va en una pantalla vertical clara
+           (el mismo material del teléfono) con la luz de marca, inclinada en 3D mirando al título -->
       <div class="escena" id="escena">
-        <figure class="pantalla-video" id="video-heroe">
+        <figure class="pantalla-video vertical" id="video-heroe">
           <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
-          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-que-es-portada.webp?v=1" width="1280" height="720"
-            aria-label="Video de BloK: no es solo una cámara. Una cámara profesional que reconoce caras cuesta más de 40,000 lempiras; BloK le da esa misma precisión a cámaras que cuestan mucho menos. No las compras: pagas una mensualidad que incluye las cámaras, el mini router, la vigilancia inteligente y la app para toda la familia, y si algo falla lo arreglamos gratis.">
-            <source src="video/blok-que-es-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
-            <source src="video/blok-que-es-1080.mp4?v=1" type="video/mp4">
+          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-banner-portada.webp?v=1" width="1080" height="1920"
+            aria-label="Video de BloK: cuidar a tu familia no debería ser un lujo. Todos tenemos derecho a sentirnos seguros en nuestra casa, pero una cámara profesional que reconoce caras cuesta más de 40,000 lempiras. Con BloK no necesitas comprar nada: te prestamos las cámaras y te las instalamos, y desde tu celular eliges qué parte de tu casa cuida. Si pasa tu mascota o un carro, no pasa nada; reconoce a tu familia, y si hay algún extraño suena la alarma y te avisa al celular. Si algo falla, lo arreglamos gratis. Desde 599 lempiras al mes.">
+            <source src="video/blok-banner-720.mp4?v=1" type="video/mp4" media="(max-width: 979.98px)">
+            <source src="video/blok-banner-1080.mp4?v=1" type="video/mp4">
           </video>
           <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
             <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>

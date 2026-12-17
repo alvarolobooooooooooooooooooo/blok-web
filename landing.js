@@ -693,8 +693,11 @@
    la orilla casi nítida que dobla y el centro casi sin desenfoque (nada se oscurece: el menú se lee por la sombra fina de sus letras). La capa va al FINAL
    del body (así el código de la página nunca encuentra la copia antes que lo de verdad) y es inerte. Safari no mete en el
    filtro nada que vaya en una capa aparte de la tarjeta gráfica: en la copia los videos y los canvas van como imagen (los
-   videos se refrescan mientras pasan por detrás), lo 3D va plano y sin will-change, y no hay animaciones. Con «reducir
-   transparencia» se queda la barra esmerilada de siempre. */
+   videos se refrescan mientras pasan por detrás), lo 3D va inclinado pero plano, sin will-change ni filtros, y solo siguen
+   las animaciones que no van en una capa aparte. Safari además tiene un tope de área para el filtro y cuenta TODO lo que va en
+   la copia, aunque esté recortado: la copia queda quieta, la ventana se desplaza por dentro hasta lo que queda detrás, y lo
+   que está lejos de la barra se esconde (iPhone, 2026-12-17). Si aun así no se dibujara, se ve el vidrio de abajo. Con
+   «reducir transparencia» se queda la barra esmerilada de siempre. */
 (() => {
   const barra = document.querySelector('.cabecera .envoltura');
   const principal = document.getElementById('inicio');
@@ -712,9 +715,22 @@
   capa.className = 'vidrio-cabecera';
   capa.setAttribute('aria-hidden', 'true');
   capa.setAttribute('inert', '');
+  // dentro, la ventana con el filtro y, dentro de ella, el recorte que se desplaza hasta lo que queda detrás. Si el mismo
+  // elemento que lleva el filtro se desplaza, Safari no lo dibuja; con el desplazamiento un nivel más adentro, sí
+  // la ventana es ORLA px más grande que la barra por cada lado (la capa la recorta a la píldora): con el paso que dobla la orilla,
+  // Safari deja sin dibujar una franja de abajo del filtro (de 10 a 25 px, según dónde va), que así cae fuera de lo que se ve
+  const ORLA = 40;
+  const ventana = document.createElement('div');
+  ventana.className = 'vidrio-ventana';
+  ventana.style.inset = -ORLA + 'px';
+  const recorte = document.createElement('div');
+  recorte.className = 'vidrio-recorte';
   const lienzo = document.createElement('div');
   lienzo.className = 'vidrio-copia';
-  capa.appendChild(lienzo);
+  lienzo.style.cssText = `box-sizing: content-box; padding: ${ORLA}px`;   // con margen, la ventana más grande se puede desplazar hasta las orillas
+  recorte.appendChild(lienzo);
+  ventana.appendChild(recorte);
+  capa.appendChild(ventana);
   // debajo, el mismo vidrio casi sin desenfoque pero sin la orilla que dobla (backdrop-filter: lo mueve la tarjeta gráfica, sin
   // retraso): es lo que se ve cuando se sube o se baja rápido, mientras la copia se esconde (usuario: «si le hago para arriba y
   // abajo rápido se ve el delay»). Con el mismo desenfoque que el vidrio, el cambio casi no se nota («el blur se quita con delay»)
@@ -731,10 +747,10 @@
     pintar(img.data); g.putImageData(img, 0, 0); return c.toDataURL();
   };
   // en la orilla, cada punto toma la imagen de más adentro (fuerte en el borde, nada pasado el bisel); R = x, G = y, 128 = quieto
-  const mapa = (W, H, r, bisel, S) => pintarMapa(W, H, (d) => {
-    const sdf = sdfPildora(W / 2, H / 2, r);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = i + 0.5 - W / 2, y = j + 0.5 - H / 2, k = (j * W + i) * 4, sd = sdf(x, y);
+  const mapa = (W, H, r, bisel, S, P) => pintarMapa(W + 2 * P, H + 2 * P, (d) => {
+    const sdf = sdfPildora(W / 2, H / 2, r), WW = W + 2 * P, HH = H + 2 * P;
+    for (let j = 0; j < HH; j++) for (let i = 0; i < WW; i++) {
+      const x = i + 0.5 - WW / 2, y = j + 0.5 - HH / 2, k = (j * WW + i) * 4, sd = sdf(x, y);
       let dx = 0, dy = 0;
       if (sd < 0 && -sd < bisel) {
         const nx = sdf(x + 0.5, y) - sdf(x - 0.5, y), ny = sdf(x, y + 0.5) - sdf(x, y - 0.5), nl = Math.hypot(nx, ny) || 1;
@@ -747,10 +763,10 @@
     }
   });
   // el centro esmerilado: 0 en la orilla, sube suave entre el 55 % y el 100 % del bisel
-  const mascara = (W, H, r, bisel) => pintarMapa(W, H, (d) => {
-    const sdf = sdfPildora(W / 2, H / 2, r);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const t = Math.min(1, Math.max(0, (-sdf(i + 0.5 - W / 2, j + 0.5 - H / 2) - bisel * 0.55) / (bisel * 0.45))), k = (j * W + i) * 4;
+  const mascara = (W, H, r, bisel, P) => pintarMapa(W + 2 * P, H + 2 * P, (d) => {
+    const sdf = sdfPildora(W / 2, H / 2, r), WW = W + 2 * P, HH = H + 2 * P;
+    for (let j = 0; j < HH; j++) for (let i = 0; i < WW; i++) {
+      const t = Math.min(1, Math.max(0, (-sdf(i + 0.5 - WW / 2, j + 0.5 - HH / 2) - bisel * 0.55) / (bisel * 0.45))), k = (j * WW + i) * 4;
       d[k] = d[k + 1] = d[k + 2] = 255; d[k + 3] = Math.round(255 * t * t * (3 - 2 * t));
     }
   });
@@ -769,14 +785,14 @@
     // zona del filtro en proporción a la caja (Safari mide las coordenadas de página distinto que Chrome); los mapas la llenan solos
     svg.innerHTML = `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">` +
       `<feGaussianBlur in="SourceGraphic" stdDeviation="${BLUR}" edgeMode="duplicate" result="b"/>` +
-      `<feImage href="${mapa(W, H, r, bisel, S)}" preserveAspectRatio="none" result="m"/>` +
+      `<feImage href="${mapa(W, H, r, bisel, S, ORLA)}" preserveAspectRatio="none" result="m"/>` +
       `<feDisplacementMap in="b" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
       `<feGaussianBlur in="SourceGraphic" stdDeviation="${CENTRO}" edgeMode="duplicate" result="e"/>` +
-      `<feImage href="${mascara(W, H, r, bisel)}" preserveAspectRatio="none" result="k"/>` +
+      `<feImage href="${mascara(W, H, r, bisel, ORLA)}" preserveAspectRatio="none" result="k"/>` +
       `<feComposite in="e" in2="k" operator="in" result="c"/>` +
       `<feMerge result="t"><feMergeNode in="d"/><feMergeNode in="c"/></feMerge>` +
       `<feColorMatrix in="t" type="saturate" values="1.5"/></filter>`;
-    capa.style.filter = `url(#${id})`;
+    ventana.style.filter = `url(#${id})`;
     barra.classList.add('liquido');
   };
 
@@ -787,7 +803,7 @@
     const a = scrollY + caja.top - 40, b = scrollY + caja.bottom + 40;
     return medidas.filter(([, t, f]) => f > a && t < b && f > t).map(([s]) => s);
   };
-  let copiadas = [], y0 = 0, pares = [], fijos = [];
+  let copiadas = [], origen = 0, x0 = 0, pares = [], fijos = [];
   const comoImagen = (orig, clon, src) => {
     const cs = getComputedStyle(orig), img = document.createElement('img');
     img.alt = ''; img.className = clon.className;
@@ -808,12 +824,30 @@
       return c.toDataURL('image/jpeg', 0.72);
     } catch (e) { return video.poster || ''; }
   };
-  const limpiar = (orig, clon) => {
-    const oT = orig.querySelectorAll('*'), cT = clon.querySelectorAll('*');
-    // lo 3D va plano (una capa 3D Safari no la mete en el filtro); lo «sticky» se acomoda luego a donde está de verdad
+  // lo 3D va plano (una capa 3D Safari no la mete en el filtro): la misma inclinación vista de frente, sin profundidad
+  const plano = (t) => { const m = t.slice(9, -1).split(',').map(Number); return `matrix(${m[0]}, ${m[1]}, ${m[4]}, ${m[5]}, ${m[12]}, ${m[13]})`; };
+  // las animaciones que Safari pone en una capa aparte (movimiento, transparencia, filtros) no pueden ir en la copia: ahí se
+  // quedan como están en ese momento. Las demás (las líneas que se dibujan, los brillos) siguen andando, al mismo ritmo: las de
+  // CSS son las del clon; las que se hacen con código (los dibujos de «Qué trae») se repiten en el clon
+  const MUEVEN = new Set(['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter', 'backdropFilter', 'webkitBackdropFilter', 'webkitFilter']);
+  let animadas = [];
+  const esCSS = (x) => typeof CSSAnimation !== 'undefined' && x instanceof CSSAnimation;
+  const limpiar = (orig, clon, anims) => {
+    const oT = [orig, ...orig.querySelectorAll('*')], cT = [clon, ...clon.querySelectorAll('*')];
     for (let i = 0; i < oT.length; i++) {
-      const cs = getComputedStyle(oT[i]);
-      if (cs.transform.startsWith('matrix3d')) cT[i].style.transform = 'none';
+      const cs = getComputedStyle(oT[i]), a = anims.get(oT[i]);
+      if (a) {
+        const props = new Set(a.flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))));
+        if ([...props].some((p) => MUEVEN.has(p))) {
+          for (const p of props) if (p in cs && !['offset', 'easing', 'composite', 'computedOffset'].includes(p)) cT[i].style[p] = cs[p];
+        } else {
+          if (a.some(esCSS)) cT[i].setAttribute('data-vidrio-anima', '');
+          animadas.push([cT[i], a]);
+        }
+      }
+      const t = cT[i].style.transform || cs.transform;
+      if (t.startsWith('matrix3d')) cT[i].style.transform = plano(t);
+      // lo «sticky» se acomoda luego a donde está de verdad
       if (cs.position === 'sticky') { cT[i].style.position = 'relative'; cT[i].style.top = '0px'; fijos.push([oT[i], cT[i], 0]); }
     }
     orig.querySelectorAll('video').forEach((v, i) => {
@@ -831,22 +865,64 @@
     if (rapido) { pendiente = true; return; }          // escondida: se copia cuando se vuelva a ver
     pendiente = false;
     medir();
-    const secs = cruzan(), cr = capa.getBoundingClientRect();
-    pares = []; fijos = [];
-    const clones = secs.map((s) => {
-      const r = s.getBoundingClientRect(), c = s.cloneNode(true);
-      limpiar(s, c);
-      c.style.position = 'absolute'; c.style.margin = '0';
-      c.style.left = (r.left - cr.left) + 'px'; c.style.top = (r.top - cr.top) + 'px'; c.style.width = r.width + 'px';
-      return c;
-    });
+    const secs = cruzan();
+    pares = []; fijos = []; animadas = [];
+    const anims = new Map();                          // cada elemento con sus animaciones CSS (una sola lectura)
+    for (const x of document.getAnimations()) {
+      const e = x.effect && x.effect.target;
+      if (!e || x.effect.pseudoElement || (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) || !principal.contains(e)) continue;
+      if (!anims.has(e)) anims.set(e, []);
+      anims.get(e).push(x);
+    }
+    // las secciones van una tras otra, en su lugar normal (quietas): el fondo del vidrio se DESPLAZA por dentro hasta lo que
+    // queda detrás
+    const clones = secs.map((s) => { const c = s.cloneNode(true); limpiar(s, c, anims); return c; });
+    lienzo.style.width = principal.clientWidth + 'px';
+    recorte.style.transform = '';                    // sin la fracción de antes: así lo de abajo se mide bien
     lienzo.replaceChildren(...clones);
-    lienzo.style.top = '0px';
-    copiadas = secs; y0 = scrollY;
-    // dónde queda cada «sticky» de la copia dentro de ella (una sola medida; después todo es cuenta)
-    const lr = lienzo.getBoundingClientRect();
-    for (const f of fijos) f[2] = f[1].getBoundingClientRect().top - lr.top;
+    copiadas = secs;
+    for (const [c, lista] of animadas) {             // la copia, en el mismo punto de cada animación que lo de verdad
+      const propias = c.getAnimations();
+      for (const x of lista) {
+        if (x.currentTime === null) continue;
+        const y = esCSS(x) ? propias.find((z) => z.animationName === x.animationName)
+          : c.animate(x.effect.getKeyframes().map(({ computedOffset, ...k }) => k), x.effect.getTiming());
+        if (!y) continue;
+        y.currentTime = x.currentTime;
+        if (x.playState === 'paused') y.pause();
+      }
+    }
+    piezas = []; banda = null;
+    if (clones.length) {
+      origen = clones[0].offsetTop;                  // dónde empieza la primera sección dentro del vidrio
+      x0 = principal.getBoundingClientRect().left;
+      const t0 = recorte.getBoundingClientRect().top - recorte.scrollTop;
+      for (const f of fijos) f[2] = f[1].getBoundingClientRect().top - t0;   // los «sticky», una sola medida
+      // Safari cuenta para el filtro TODO lo que va en la copia, aunque quede recortado, y pasado un tope de área (en el iPhone,
+      // a 3×, una sección larga como «La app») no dibuja el vidrio. Por eso en la copia solo se ve lo que está cerca de la barra
+      // (podar); lo escondido no cuenta. Lo «sticky» se mueve con la barra: nunca se esconde
+      const l0 = lienzo.getBoundingClientRect().top;
+      for (const e of lienzo.querySelectorAll('*')) {
+        if (fijos.some(([, c]) => c === e || c.contains(e))) continue;
+        const r = e.getBoundingClientRect();
+        piezas.push([e, r.top - l0, r.bottom - l0, getComputedStyle(e).visibility === 'visible', null]);
+      }
+    }
     colocar();
+  };
+  // lo que queda a más de CERCA px de la barra se esconde en la copia; se vuelve a mirar cada vez que el vidrio se corre MOVER px
+  let piezas = [], banda = null;
+  const CERCA = 600, MOVER = 250;
+  const podar = (sy) => {
+    if (banda !== null && Math.abs(sy - banda) < MOVER) return;
+    banda = sy;
+    const a = sy - CERCA, b = sy + caja.height + CERCA;
+    for (const p of piezas) {
+      const lejos = p[2] < a || p[1] > b;
+      if (lejos === p[4]) continue;
+      p[4] = lejos;
+      p[0].style.visibility = lejos ? 'hidden' : p[3] ? 'visible' : '';   // «visible» explícito: si no, lo de adentro heredaría lo escondido
+    }
   };
   let espera = 0, paso = 0;
   const pedirCopia = () => { if (!espera) espera = setTimeout(copiar, 120); };
@@ -855,16 +931,24 @@
     if (!caja) return;
     const ahora = cruzan();
     if (ahora.length !== copiadas.length || ahora.some((s, i) => s !== copiadas[i])) { copiar(); return; }
-    const dy = y0 - scrollY;
+    if (!copiadas.length) return;
+    const arriba = medidas.find(([s]) => s === copiadas[0]);
     const reales = fijos.map(([o]) => o.getBoundingClientRect().top);   // primero se lee todo, después se escribe
-    lienzo.style.top = dy + 'px';
-    fijos.forEach(([, c, rel], i) => { c.style.top = (reales[i] - (caja.top + dy + rel)) + 'px'; });  // el teléfono de «La app», donde está de verdad
+    const sy = origen + caja.top - (arriba[1] - scrollY);              // la ventanita, hasta lo que queda detrás
+    podar(sy);
+    const ey = sy - ORLA, ex = caja.left - x0;
+    recorte.scrollTop = ey; recorte.scrollLeft = ex;
+    // Safari desplaza solo de a píxel entero: lo que falta (la fracción) lo corre el recorte, si no queda 1 px fuera de lugar.
+    // En el recorte y no en la copia: con un transform la copia sería una capa propia, y Safari la contaría entera para el filtro
+    const fy = recorte.scrollTop - ey, fx = recorte.scrollLeft - ex;
+    recorte.style.transform = fy || fx ? `translate(${fx}px, ${fy}px)` : '';
+    fijos.forEach(([, c, rel], i) => { c.style.top = (reales[i] - (caja.top + rel - sy)) + 'px'; });  // el teléfono de «La app», donde está de verdad
   };
   const pedirColocar = () => { if (!paso) paso = requestAnimationFrame(colocar); };
   // los videos que pasan por detrás se refrescan (unas 7 veces por segundo, solo mientras están ahí y corriendo)
   setInterval(() => {
     for (const [v, img] of pares) {
-      if (v.paused || !img.isConnected) continue;
+      if (!img.isConnected || (v.paused && img.src.startsWith('data:'))) continue;   // en pausa: solo si aún no tenía su cuadro
       const r = v.getBoundingClientRect();
       if (r.bottom < caja.top - 20 || r.top > caja.bottom + 20) continue;
       img.src = cuadro(v, v.offsetWidth * 0.75);

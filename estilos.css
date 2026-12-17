@@ -223,7 +223,7 @@ a { color: inherit; }
 /* ── Secciones ── */
 .seccion { padding: var(--e-24) 0; }
 /* la cabecera fija no tapa el título al saltar a una sección */
-section[id], #app { scroll-margin-top: 96px; }
+section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero BloK» de la barra lleva a las tarjetas de los planes */
 .antetitulo { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-14); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); margin: 0 0 var(--e-4); }
 .antetitulo::before { content: ""; width: 24px; height: 2px; background: currentColor; }
 .titulo-seccion { font-size: clamp(var(--t-32), 5vw, var(--t-56)); font-weight: 500; letter-spacing: -.035em; line-height: 1.05; margin: 0 0 var(--e-6); max-width: 18ch; }

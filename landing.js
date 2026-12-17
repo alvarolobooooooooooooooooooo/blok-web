@@ -121,7 +121,8 @@
       if (sinVoz || quieto || !x.bloqueado) return;
       if (videos.some((o) => o.b.contains(e.target) || e.target === o.v)) return;   // el botón y el video hacen lo suyo
       x.bloqueado = false;
-      conSonido(x);
+      conSonido(x, !x.sigueAhi);          // si se calló al volver a la página, el sonido vuelve donde iba
+      x.sigueAhi = false;
     };
     ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alTocar, { capture: true, passive: true }));
     if (!quieto) {
@@ -149,6 +150,38 @@
           else if (!e.isIntersecting && x.v.muted) x.v.pause();
         });
       }, { threshold: [0, 0.5] }).observe(videos[1].v);
+
+      /* Que nunca se queden en pausa (usuario, 2026-12-17: «si me salgo y me vuelvo a meter, el video está como en pausa…
+         lo que importa es que si tiene que estar corriendo, esté corriendo»). Safari y el iPhone pausan los videos al
+         cambiar de pestaña o de app y no los vuelven a arrancar; también los puede parar el sistema (una llamada, otra app
+         con sonido, el ahorro de batería) o un corte de internet. Al volver a la página y cada 1.5 s se revisa: si el que
+         debe correr está quieto, sigue; si se trabó (no avanza en 4.5 s), se le da un empujón. Si al volver el navegador no
+         deja el sonido sin un toque, sigue en silencio desde donde iba y el próximo toque le devuelve el sonido ahí mismo. */
+      const debeCorrer = (x) => x.empezo && x === activo && document.visibilityState === 'visible' &&
+        (x.visible || (x === videos[0] && window.scrollY < 40) || !x.v.muted);   // con sonido sigue aunque se baje (como siempre)
+      const seguir = (x) => {
+        if (!debeCorrer(x)) { x.trabado = 0; return; }
+        if (x.v.paused) {
+          x.trabado = 0;
+          x.v.play().catch(() => {
+            if (x.v.muted) return;
+            x.v.muted = true; x.bloqueado = true; x.sigueAhi = true;
+            x.v.play().catch(() => {});
+            pintarTodos();
+          });
+          return;
+        }
+        // corriendo pero sin avanzar: tres revisiones seguidas (4.5 s) en el mismo cuadro = trabado
+        if (x.v.currentTime === x.ultimo && !x.v.ended) {
+          if (++x.trabado >= 3) { x.trabado = 0; x.v.currentTime = x.v.currentTime + 0.01; x.v.play().catch(() => {}); }
+        } else x.trabado = 0;
+        x.ultimo = x.v.currentTime;
+      };
+      const revisar = () => videos.forEach(seguir);
+      document.addEventListener('visibilitychange', revisar);
+      addEventListener('pageshow', revisar);
+      addEventListener('focus', revisar);
+      setInterval(revisar, 1500);
     }
     pintarTodos();
   }

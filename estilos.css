@@ -430,7 +430,16 @@ section[id], #app { scroll-margin-top: 96px; }
   .marco-video { padding: 6px; border-radius: 22px; }
   .marco-video video { border-radius: 16px; }
 }
+/* la pantalla del banner entra como los textos (sube y se enfoca) y después SE ENCIENDE: primero el marco, luego el
+   video adentro y al final la luz de marca que gira alrededor */
+.js .escena.revela .pantalla-video video { opacity: 0; transition: opacity .7s var(--sale); transition-delay: calc(var(--retraso, 0s) + .55s); }
+.js .escena.revela.visto .pantalla-video video { opacity: 1; }
+.js .escena.revela .luz-video { opacity: 0; transition: opacity 1.1s ease; transition-delay: calc(var(--retraso, 0s) + .95s); }
+.js .escena.revela.visto .luz-video { opacity: 1; }
+.js .escena.revela.visto .luz-video--brillo { opacity: .85; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .revela, .js .datos li.revela > * { opacity: 1; transform: none; filter: none; }
+  .js .escena.revela .pantalla-video video, .js .escena.revela .luz-video { opacity: 1; transition: none; }
+  .js .escena.revela .luz-video--brillo { opacity: .85; }
 }

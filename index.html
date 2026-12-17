@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=16">
+<link rel="stylesheet" href="estilos.css?v=17">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -75,7 +75,7 @@
       <!-- el video del banner (vertical, 38 s: «Cuidar a tu familia no debería ser un lujo» — qué es BloK): al entrar suena
            (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga. Va en una pantalla vertical clara
            (el mismo material del teléfono) con la luz de marca, inclinada en 3D mirando al título -->
-      <div class="escena" id="escena">
+      <div class="escena revela" id="escena" style="--retraso:.45s">
         <figure class="pantalla-video vertical" id="video-heroe">
           <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
           <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-banner-portada.webp?v=1" width="1080" height="1920"
@@ -437,6 +437,6 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=10" defer></script>
+<script src="landing.js?v=11" defer></script>
 </body>
 </html>

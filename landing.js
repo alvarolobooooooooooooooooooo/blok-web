@@ -120,10 +120,18 @@
     };
     ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, alTocar, { capture: true, passive: true }));
     if (!quieto) {
-      empezar(videos[0]);   // el del banner, de una vez al abrir (es lo primero que se ve)
+      // el del banner arranca cuando su pantalla YA SE ENCENDIÓ (la entrada de estilos.css: el video aparece a los
+      // --retraso + .55 s), así el gancho empieza a la vista; si el visitante bajó antes, arranca cuando vuelva
+      const escenaRevela = $('#escena.revela');
+      const ENCENDIDO = escenaRevela ? (parseFloat(getComputedStyle(escenaRevela).getPropertyValue('--retraso')) || 0) * 1000 + 550 : 0;
+      let bannerListo = ENCENDIDO === 0, bannerVisible = true;
+      const arrancarBanner = () => { bannerListo = true; if (bannerVisible || window.scrollY < 40) empezar(videos[0]); };   // como antes: al abrir arranca aunque en un celular corto quede medio abajo
+      if (bannerListo) arrancarBanner(); else setTimeout(arrancarBanner, ENCENDIDO);
       new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {
           const x = videos.find((o) => o.v === e.target);
+          bannerVisible = e.intersectionRatio >= 0.5;
+          if (!bannerListo) return;
           if (e.intersectionRatio >= 0.5) { if (x !== activo || x.v.paused) empezar(x); }
           else if (!e.isIntersecting && x.v.muted) x.v.pause();
         });

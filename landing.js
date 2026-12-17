@@ -59,7 +59,7 @@
      Con «reducir movimiento» no arrancan solos: el botón dice «Ver el video». */
   const video = $('#video-blok');        // (el 3D del banner lo usa más abajo)
   const videos = [['#video-blok', '#escuchar'], ['#video-funciona', '#escuchar-2']]
-    .map(([v, b]) => ({ v: $(v), b: $(b), empezo: false, bloqueado: false })).filter((x) => x.v && x.b);
+    .map(([v, b]) => ({ v: $(v), b: $(b), empezo: false, bloqueado: false, visible: false })).filter((x) => x.v && x.b);
   if (videos.length) {
     let sinVoz = false;                  // el visitante quitó el sonido con un botón: ya no se le prende solo
     let activo = videos[0];              // el que está a la vista: el único que corre
@@ -72,10 +72,15 @@
     };
     const pintarTodos = () => videos.forEach(pintar);
     const pararOtros = (x) => videos.forEach((o) => { if (o !== x && !o.v.paused) o.v.pause(); });
+    // en silencio y en bucle; si ya había terminado, vuelve al principio (nunca se queda en el último cuadro), y solo
+    // corre si es el activo Y está a la vista (si terminó mientras el visitante leía más abajo, espera quieto)
     const enSilencio = (x) => {
       x.v.muted = true;
       x.v.loop = true;
-      if (!quieto && x === activo) x.v.play().catch(() => {});
+      if (x.v.ended || (x.v.duration && x.v.currentTime >= x.v.duration - 0.05)) x.v.currentTime = 0;
+      const seVe = x.visible || (x === videos[0] && window.scrollY < 40);   // el banner al abrir cuenta como visible (celular corto)
+      if (!quieto && x === activo && seVe) x.v.play().catch(() => {});
+      else if (!x.v.paused) x.v.pause();
       pintarTodos();
     };
     // Con sonido, desde el principio. Si el navegador no lo deja, sigue en silencio y espera un toque en la página
@@ -130,7 +135,7 @@
       new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {
           const x = videos.find((o) => o.v === e.target);
-          bannerVisible = e.intersectionRatio >= 0.5;
+          bannerVisible = x.visible = e.intersectionRatio >= 0.5;
           if (!bannerListo) return;
           if (e.intersectionRatio >= 0.5) { if (x !== activo || x.v.paused) empezar(x); }
           else if (!e.isIntersecting && x.v.muted) x.v.pause();
@@ -139,6 +144,7 @@
       if (videos[1]) new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {
           const x = videos[1];
+          x.visible = e.intersectionRatio >= 0.5;
           if (e.intersectionRatio >= 0.5) { if (x !== activo || x.v.paused) empezar(x); }
           else if (!e.isIntersecting && x.v.muted) x.v.pause();
         });

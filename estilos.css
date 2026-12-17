@@ -276,13 +276,30 @@ section[id], #app { scroll-margin-top: 96px; }
 .tarjeta--grande h3 { font-size: clamp(var(--t-32), 3.2vw, var(--t-40)); font-weight: 500; letter-spacing: -.03em; }
 .tarjeta--grande .dibujo { background: var(--verde); color: var(--negro); }
 .pila-avisos { position: relative; margin-top: auto; height: 210px; }
-.pila-avisos .aviso { position: absolute; top: auto; left: 0; translate: none; width: 100%; opacity: 1; transform: none; background: #2a2a2a; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pila-avisos .aviso { position: absolute; top: auto; left: 0; translate: none; width: 100%; opacity: 1; transform: none; border: 0;
+  /* vidrio líquido: brillo de una luz arriba a la izquierda, tinte para que se lea y la orilla encendida (luz arriba-izquierda, reflejo abajo-derecha).
+     Sin JavaScript, esmerilado con backdrop-filter; con JavaScript, el vidrio horneado (--vidrio) que dobla el reloj en la orilla */
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 50%, rgba(255, 255, 255, .09)), rgba(40, 40, 40, .42);
+  backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .7), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .26), 0 14px 34px rgba(0, 0, 0, .45); }
+.pila-avisos .aviso.vidrio { backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 50%, rgba(255, 255, 255, .09)), linear-gradient(rgba(24, 24, 24, .24), rgba(24, 24, 24, .24)), var(--vidrio) center / 100% 100% no-repeat; }
 .pila-avisos .aviso:nth-child(1) { bottom: 0; z-index: 3; }
 /* los de atrás se oscurecen con un filtro (no con transparencia, para que su texto no se mezcle con el de adelante) */
 .pila-avisos .aviso:nth-child(2) { bottom: 22px; z-index: 2; transform: scale(.94); filter: brightness(.6); }
 .pila-avisos .aviso:nth-child(3) { bottom: 42px; z-index: 1; transform: scale(.88); filter: brightness(.35); }
 /* el texto del aviso con la letra de iOS (si no, hereda la de 20 px de la tarjeta y queda más grande que el título) */
 .pila-avisos .aviso p { font-size: 15px; line-height: 20px; color: #fff; }
+/* la pantalla bloqueada de noche: fecha, reloj y los avisos encima, tapando un poco el reloj (landing.js la pinta en un canvas) */
+.tarjeta--grande .bloqueo { position: relative; margin: auto calc(-1 * var(--e-8)) calc(-1 * var(--e-8)); padding: var(--e-8); container-type: inline-size; text-align: center; color: #fff;
+  background: radial-gradient(95% 62% at 50% 98%, rgba(46, 217, 1, .22), transparent 70%), radial-gradient(60% 42% at 2% 58%, rgba(10, 150, 80, .14), transparent 70%); }
+.bloqueo-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.bloqueo-fecha { position: relative; margin: 0; font: 600 clamp(15px, 3.8cqw, 20px)/1.25 var(--ios); color: rgba(255, 255, 255, .82); }
+.bloqueo-hora { position: relative; margin: 0; font: 700 34cqw/1 var(--ios); color: rgba(255, 255, 255, .95); }
+.bloqueo .base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.bloqueo.pintado { background: none; }
+.bloqueo.pintado .bloqueo-fecha, .bloqueo.pintado .bloqueo-hora { visibility: hidden; }
+.bloqueo .pila-avisos { margin-top: -15cqw; text-align: left; }
 /* en computadora la tarjeta es alta: los avisos se ven en lista, como en el centro de notificaciones del iPhone */
 @media (min-width: 1080px) {
   .pila-avisos { height: auto; display: grid; gap: var(--e-2); }

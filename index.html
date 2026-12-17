@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=21">
+<link rel="stylesheet" href="estilos.css?v=22">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -219,10 +219,15 @@
           <span class="dibujo" data-dibuja><svg class="ic" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg></span>
           <h3>El aviso te llega aunque el celular esté guardado</h3>
           <p>Con la app cerrada, te suena igual. Tocas el aviso y ves qué pasó. Y si es alguien de la familia, también te puede avisar que llegó.</p>
-          <div class="pila-avisos" aria-hidden="true">
-            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>⚠️ Persona desconocida</strong><small>ahora</small></span><p>Casa · 9:53 p. m. La cámara no la reconoce. Toca para ver la foto y llamar a la caseta o al 911.</p></span></div>
-            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🏠 Carlos está en casa</strong><small>9:15 p. m.</small></span><p>Casa · 9:15 p. m. Lo reconoció la cámara.</p></span></div>
-            <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🎥 Video de la alarma</strong><small>ayer</small></span><p>Casa · 7:53 p. m. · 42 s. Míralo en BloK, en «Videos»: se guarda solo en tu celular.</p></span></div>
+          <div class="bloqueo" aria-hidden="true">
+            <canvas class="bloqueo-lienzo"></canvas>
+            <div class="bloqueo-fecha">jueves, 17 de diciembre<i class="base"></i></div>
+            <div class="bloqueo-hora">9:53<i class="base"></i></div>
+            <div class="pila-avisos">
+              <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>⚠️ Persona desconocida</strong><small>ahora</small></span><p>Casa · 9:53 p. m. La cámara no la reconoce. Toca para ver la foto y llamar a la caseta o al 911.</p></span></div>
+              <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🏠 Carlos está en casa</strong><small>9:15 p. m.</small></span><p>Casa · 9:15 p. m. Lo reconoció la cámara.</p></span></div>
+              <div class="aviso"><span class="aviso-icono"><svg class="ic"><use href="#i-logo"/></svg></span><span class="aviso-cuerpo"><span class="aviso-arriba"><strong>🎥 Video de la alarma</strong><small>ayer</small></span><p>Casa · 7:53 p. m. · 42 s. Míralo en BloK, en «Videos»: se guarda solo en tu celular.</p></span></div>
+            </div>
           </div>
         </article>
         <article class="tarjeta revela" style="--retraso:.06s">
@@ -437,6 +442,6 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=15" defer></script>
+<script src="landing.js?v=16" defer></script>
 </body>
 </html>

@@ -447,3 +447,209 @@
     });
   }
 })();
+
+/* ── «El aviso te llega aunque el celular esté guardado»: la pantalla bloqueada de noche con los avisos de vidrio líquido ──
+   El fondo (luz verde, fecha y reloj) se pinta en un canvas, y el vidrio de cada aviso se «hornea» desde ese mismo fondo:
+   la orilla toma la imagen de más adentro (se dobla, nítida) y el centro sale esmerilado. Como lo que hay detrás lo dibujamos
+   nosotros, no hace falta el filtro SVG de backdrop-filter (que solo tiene Chrome): se ve igual en Safari, iPhone, Chrome y Edge.
+   El trabajo va en pedacitos de ~10 ms (la página nunca se traba). Sin JavaScript, o mientras se pinta, queda el mismo fondo
+   en CSS, la hora en texto y los avisos esmerilados con backdrop-filter. */
+(() => {
+  const caja = document.querySelector('.bloqueo');
+  const lienzo = caja && caja.querySelector('.bloqueo-lienzo');
+  if (!lienzo || !lienzo.getContext || !window.Promise) return;
+  const textos = [...caja.querySelectorAll('.bloqueo-fecha, .bloqueo-hora')];
+  const avisos = [...caja.querySelectorAll('.aviso')];
+  const fecha = caja.querySelector('.bloqueo-fecha');
+  try {   // la fecha de hoy, como la pone el iPhone
+    if (fecha && fecha.firstChild) fecha.firstChild.nodeValue = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  } catch (e) { /* se queda la del HTML */ }
+
+  const VIDRIO = { radio: 24, bisel: 18, fuerza: 10, esmerilado: 9 };   // px de CSS; fuerza ≤ bisel/1.8 para que la orilla no se pliegue
+  const TOPE = [0, 0.22, 0.36, 0.45];                                    // lo muy claro detrás del texto baja a ~45 %; lo oscuro queda igual
+  // las luces de la noche: [x, y (fracción del ancho/alto), radio x, radio y (fracción del ancho/alto), color, fuerza, curva]
+  const LUCES = [
+    [0.50, 0.98, 0.95, 0.62, [46, 217, 1], 0.30, 2.0],
+    [0.02, 0.58, 0.60, 0.42, [10, 150, 80], 0.20, 2.4],
+    [0.98, 0.66, 0.50, 0.38, [46, 217, 1], 0.12, 2.4],
+  ];
+  const campana = (t, p) => (t >= 1 ? 0 : Math.pow(1 - t * t, p));
+  const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const tope = (v) => { const t = Math.min(1, Math.max(0, v / 255)) * 3, k = Math.min(2, t | 0); return 255 * (TOPE[k] + (TOPE[k + 1] - TOPE[k]) * (t - k)); };
+
+  // pedacitos: cede el turno al navegador cada ~10 ms
+  let reloj = 0;
+  const ceder = () => new Promise((r) => setTimeout(r, 0));
+  const quizas = async () => { if (performance.now() - reloj > 10) { await ceder(); reloj = performance.now(); } };
+
+  // desenfoque gaussiano aproximado con tres cajas (separable), sobre un canal en Float32
+  const radiosCaja = (s) => {
+    let wl = Math.floor(Math.sqrt(12 * s * s / 3 + 1)); if (wl % 2 === 0) wl--;
+    const m = Math.round((12 * s * s - 3 * wl * wl - 12 * wl - 9) / (-4 * wl - 4));
+    return [0, 1, 2].map((i) => ((i < m ? wl : wl + 2) - 1) / 2);
+  };
+  const pasada = (src, dst, w, h, r, horizontal) => {
+    const n = 2 * r + 1, largo = horizontal ? w : h, filas = horizontal ? h : w, paso = horizontal ? 1 : w;
+    for (let f = 0; f < filas; f++) {
+      const ini = horizontal ? f * w : f;
+      let suma = 0;
+      for (let k = -r; k <= r; k++) suma += src[ini + Math.min(largo - 1, Math.max(0, k)) * paso];
+      for (let k = 0; k < largo; k++) {
+        dst[ini + k * paso] = suma / n;
+        suma += src[ini + Math.min(largo - 1, k + r + 1) * paso] - src[ini + Math.max(0, k - r) * paso];
+      }
+    }
+  };
+  const desenfocar = async (canal, w, h, s) => {
+    const b = new Float32Array(canal.length);
+    for (const r of radiosCaja(s)) { if (r < 1) continue; pasada(canal, b, w, h, r, true); await quizas(); pasada(b, canal, w, h, r, false); await quizas(); }
+    return canal;
+  };
+  // lectura bilineal: c = canal (paso 1) o RGBA (paso 4, desplazamiento o)
+  const muestra = (c, w, h, x, y, paso, o) => {
+    x = Math.min(w - 1.001, Math.max(0, x)); y = Math.min(h - 1.001, Math.max(0, y));
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = (y0 * w + x0) * paso + o, d = w * paso;
+    const a = c[i], b = c[i + paso], e = c[i + d], g = c[i + d + paso];
+    return a + (b - a) * fx + (e - a) * fy + (a - b - e + g) * fx * fy;
+  };
+
+  // el fondo: degradados en campana de 28 paradas (sin quiebres = sin aros), arriba se funde con el negro de la tarjeta,
+  // y un grano finísimo (±4 niveles, media cero) para que no se vean escalones
+  let grano = null;
+  const pintarFondo = (ctx, W, H, k) => {
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgb(3, 6, 5)'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [cx, cy, rx, ry, col, f, p] of LUCES) {
+      ctx.save(); ctx.translate(cx * W, cy * H); ctx.scale(rx * W, ry * H);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      for (let i = 0; i <= 28; i++) g.addColorStop(i / 28, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(f * campana(i / 28, p)).toFixed(4)})`);
+      ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const arriba = ctx.createLinearGradient(0, 0, 0, H * 0.5);
+    for (let i = 0; i <= 28; i++) arriba.addColorStop(i / 28, `rgba(0, 0, 0, ${(1 - suave(i / 28)).toFixed(4)})`);
+    ctx.fillStyle = arriba; ctx.fillRect(0, 0, W, H * 0.5);
+    if (!grano) {
+      grano = document.createElement('canvas'); grano.width = grano.height = 128;
+      const gc = grano.getContext('2d'), im = gc.createImageData(128, 128); let sem = 7;
+      for (let q = 0; q < im.data.length; q += 4) {
+        sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0; const v = sem / 4294967296 - 0.5;
+        im.data[q] = im.data[q + 1] = im.data[q + 2] = v > 0 ? 255 : 0; im.data[q + 3] = Math.round(Math.abs(v) * 2 * 8);
+      }
+      gc.putImageData(im, 0, 0);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = ctx.createPattern(grano, 'repeat'); ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  };
+  // la fecha y la hora van donde las puso el CSS (la línea base sale de un <i class="base"> de alto cero)
+  const pintarTextos = (ctx, C, k) => {
+    const kc = lienzo.offsetWidth / C.width;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const el of textos) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect(), base = el.querySelector('.base');
+      if (!base || !el.firstChild) continue;
+      const esHora = el.classList.contains('bloqueo-hora');
+      ctx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = cs.color;
+      ctx.shadowColor = esHora ? 'rgba(46, 217, 1, .32)' : 'transparent'; ctx.shadowBlur = esHora ? 28 * k : 0;
+      ctx.fillText(el.firstChild.nodeValue.trim(), (r.left + r.width / 2 - C.left) * kc * k, (base.getBoundingClientRect().top - C.top) * kc * k);
+      ctx.shadowBlur = 0;
+    }
+  };
+
+  let turno = 0, urls = [];
+  const pintar = async () => {
+    const yo = ++turno, W = lienzo.offsetWidth, H = lienzo.offsetHeight;
+    if (!W || !H) return;
+    reloj = performance.now();
+    const dpr = Math.min(window.devicePixelRatio || 1, 3), s = Math.min(dpr, 2);   // s: la copia de donde sale el vidrio
+    const C = lienzo.getBoundingClientRect();
+    // 1) la copia (fondo + texto) para el vidrio, y lo que se ve, a la resolución de la pantalla
+    const copia = document.createElement('canvas'); copia.width = Math.round(W * s); copia.height = Math.round(H * s);
+    const cctx = copia.getContext('2d');
+    pintarFondo(cctx, W, H, s); pintarTextos(cctx, C, s);
+    const visible = document.createElement('canvas'); visible.width = Math.round(W * dpr); visible.height = Math.round(H * dpr);
+    const vctx = visible.getContext('2d');
+    pintarFondo(vctx, W, H, dpr); pintarTextos(vctx, C, dpr);
+    await quizas(); if (yo !== turno) return;
+    lienzo.width = visible.width; lienzo.height = visible.height;
+    lienzo.getContext('2d').drawImage(visible, 0, 0);
+    caja.classList.add('pintado');
+
+    // 2) el esmerilado, a la resolución de CSS (total, va desenfocado)
+    const w = copia.width, h = copia.height, nitido = cctx.getImageData(0, 0, w, h).data;
+    const chica = document.createElement('canvas'); chica.width = W; chica.height = H;
+    const chctx = chica.getContext('2d'); chctx.imageSmoothingQuality = 'high'; chctx.drawImage(copia, 0, 0, W, H);
+    const px = chctx.getImageData(0, 0, W, H).data, N = W * H, esmerilado = [];
+    for (let c = 0; c < 3; c++) {
+      const a = new Float32Array(N); for (let q = 0; q < N; q++) a[q] = px[q * 4 + c];
+      esmerilado.push(await desenfocar(a, W, H, VIDRIO.esmerilado));
+      if (yo !== turno) return;
+    }
+
+    // 3) el vidrio de cada aviso: la orilla, nítida y doblada; el centro, esmerilado y con lo claro atenuado
+    const listos = [];
+    for (const av of avisos) {
+      const aw = av.offsetWidth, ah = av.offsetHeight;
+      if (!aw || !ah) continue;
+      const R = av.getBoundingClientRect(), bw = Math.round(aw * s), bh = Math.round(ah * s);
+      const radio = Math.min(VIDRIO.radio, ah / 2), bisel = Math.min(VIDRIO.bisel, ah / 2 - 2), hw = aw / 2, hh = ah / 2;
+      const sdf = (x, y) => { const qx = Math.abs(x) - (hw - radio), qy = Math.abs(y) - (hh - radio);
+        return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radio; };
+      // de un punto del aviso (px de CSS, sin su propia escala) a px de CSS del fondo
+      const kx = R.width / aw, ky = R.height / ah, kc = W / C.width;
+      const hc = document.createElement('canvas'); hc.width = bw; hc.height = bh;
+      const hctx = hc.getContext('2d'), out = hctx.createImageData(bw, bh), o = out.data;
+      for (let j = 0; j < bh; j++) {
+        for (let i = 0; i < bw; i++) {
+          const u = (i + 0.5) / s, v = (j + 0.5) / s, x = u - hw, y = v - hh, sd = sdf(x, y), q = (j * bw + i) * 4;
+          let dx = 0, dy = 0, m = 1;
+          if (sd < 0 && -sd < bisel) {
+            const nx = sdf(x + 0.5, y) - sdf(x - 0.5, y), ny = sdf(x, y + 0.5) - sdf(x, y - 0.5), nl = Math.hypot(nx, ny) || 1;
+            const f = VIDRIO.fuerza * Math.pow(1 + sd / bisel, 2.2);
+            dx = -nx / nl * f; dy = -ny / nl * f;
+            m = suave((-sd - bisel * 0.55) / (bisel * 0.45));
+          }
+          const X = (R.left - C.left + (u + dx) * kx) * kc, Y = (R.top - C.top + (v + dy) * ky) * kc;
+          let r0 = 0, g0 = 0, b0 = 0;
+          if (m < 1) { r0 = muestra(nitido, w, h, X * s, Y * s, 4, 0); g0 = muestra(nitido, w, h, X * s, Y * s, 4, 1); b0 = muestra(nitido, w, h, X * s, Y * s, 4, 2); }
+          if (m > 0) {
+            r0 += (tope(muestra(esmerilado[0], W, H, X, Y, 1, 0)) - r0) * m;
+            g0 += (tope(muestra(esmerilado[1], W, H, X, Y, 1, 0)) - g0) * m;
+            b0 += (tope(muestra(esmerilado[2], W, H, X, Y, 1, 0)) - b0) * m;
+          }
+          const L = 0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0;            // un poco más de color, como el vidrio de Apple
+          o[q] = L + (r0 - L) * 1.4; o[q + 1] = L + (g0 - L) * 1.4; o[q + 2] = L + (b0 - L) * 1.4; o[q + 3] = 255;
+        }
+        if ((j & 7) === 7) { await quizas(); if (yo !== turno) return; }
+      }
+      hctx.putImageData(out, 0, 0);
+      listos.push([av, hc]);
+    }
+    // 4) se ponen todos juntos
+    const nuevas = await Promise.all(listos.map(([av, hc]) => new Promise((r) => hc.toBlob((b) => r([av, b && URL.createObjectURL(b)])))));
+    if (yo !== turno) { nuevas.forEach(([, u]) => u && URL.revokeObjectURL(u)); return; }
+    urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+    for (const [av, url] of nuevas) {
+      if (!url) continue;
+      urls.push(url); av.style.setProperty('--vidrio', `url("${url}")`); av.classList.add('vidrio');
+    }
+  };
+
+  let espera = 0, medida = '';
+  const pedir = () => {
+    const m = lienzo.offsetWidth + 'x' + lienzo.offsetHeight + '@' + (window.devicePixelRatio || 1);
+    if (m === medida) return;
+    clearTimeout(espera);
+    espera = setTimeout(() => { medida = m; pintar(); }, 150);
+  };
+  const empezar = () => {
+    pedir();
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(pedir); ro.observe(caja); avisos.forEach((a) => ro.observe(a)); }
+    else addEventListener('resize', pedir);
+  };
+  // cuando ya cargó la página y las letras (así no compite con lo de arriba)
+  const listo = () => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(empezar, 300));
+  if (document.readyState === 'complete') listo(); else addEventListener('load', listo, { once: true });
+})();

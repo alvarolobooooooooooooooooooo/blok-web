@@ -376,6 +376,30 @@ section[id], #app { scroll-margin-top: 96px; }
 .plan--completo .plan-precio small, .plan--completo .plan-nota { color: var(--sobre-negro-2); }
 .plan--completo .plan-lista { border-color: rgba(255, 255, 255, .14); }
 .plan--completo .plan-lista .ic { color: var(--verde); }
+/* «Quiero este plan» de vidrio líquido (usuario, 2026-12-17: «así como las notificaciones»): el botón es vidrio (desenfoque limpio, sin tinte
+   oscuro, brillo de una luz arriba a la izquierda y la orilla encendida) y por debajo le da la vuelta la luz de marca estilo Gemini, que se ve
+   a través del vidrio y se asoma por la orilla (como el panel del explicativo). En el plan más completo, el vidrio es verde. */
+.plan .boton { position: relative; z-index: 1; color: #fff;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 50%, rgba(255, 255, 255, .09));
+  backdrop-filter: blur(6px) saturate(1.6); -webkit-backdrop-filter: blur(6px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .7), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .26), 0 14px 34px rgba(0, 0, 0, .45);
+  transition: transform .25s var(--sale), background .3s; }
+.plan .boton:hover { background: linear-gradient(150deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .13)); }
+.plan .boton .circulo { background: var(--verde); color: var(--negro); }
+.plan--completo .boton { background: linear-gradient(150deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .12)), rgba(46, 217, 1, .34); }
+.plan--completo .boton:hover { background: linear-gradient(150deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .07) 50%, rgba(255, 255, 255, .16)), rgba(46, 217, 1, .42); }
+.plan--completo .boton .circulo { background: var(--negro); color: var(--verde); }
+/* la luz que gira por debajo del botón: un aro de 5 px sobre la orilla (1 px afuera, 4 px adentro): por dentro el vidrio lo desenfoca
+   y queda un brillo que recorre el borde; por fuera se asoma apenas */
+.plan::before { content: ""; position: absolute; z-index: 0; left: calc(var(--e-8) - 1px); right: calc(var(--e-8) - 1px); bottom: calc(var(--e-8) - 1px); height: 58px;
+  box-sizing: border-box; border-radius: var(--pildora); padding: 5px; pointer-events: none; filter: blur(1.5px); opacity: .95;
+  background: conic-gradient(from var(--luz), rgba(46, 217, 1, 0) 0deg, rgba(46, 217, 1, .9) 50deg, #b6ff94 80deg, #ffffff 92deg, rgba(46, 217, 1, 0) 125deg,
+    rgba(46, 217, 1, 0) 200deg, rgba(46, 217, 1, .45) 245deg, rgba(46, 217, 1, 0) 290deg, rgba(46, 217, 1, 0) 360deg);
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0); -webkit-mask-clip: content-box, border-box; -webkit-mask-composite: xor;
+          mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);         mask-clip: content-box, border-box;         mask-composite: exclude;
+  animation: luz-borde 5s linear infinite; }
+.planes > :nth-child(2)::before { animation-delay: -1.7s; }
+.planes > :nth-child(3)::before { animation-delay: -3.4s; opacity: 1; }
 .planes-todos { margin: var(--e-6) 0 0; color: var(--tinta-2); max-width: 70ch; }
 .planes-todos strong { color: var(--tinta); }
 

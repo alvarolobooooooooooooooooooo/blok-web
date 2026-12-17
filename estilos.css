@@ -56,8 +56,9 @@ a { color: inherit; }
 /* ── Cabecera ── */
 .cabecera { position: fixed; inset: 12px 0 auto; z-index: 50; pointer-events: none; }
 .cabecera .envoltura { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); min-height: 64px; padding: 8px 8px 8px 12px; border-radius: var(--pildora);
-  /* vidrio: un tinte oscuro para que el menú se lea, el brillo de una luz arriba a la izquierda y la orilla encendida (luz arriba-izquierda,
-     reflejo abajo-derecha). En Chrome/Edge/Android landing.js le pone la refracción (.liquido); en Safari y Firefox se queda esmerilado. */
+  /* vidrio esmerilado, igual en todos los navegadores (2026-12-17: se probó el liquid glass con refracción en Chrome y el usuario prefirió
+     este en todos lados): tinte oscuro para que el menú se lea, el brillo de una luz arriba a la izquierda y la orilla encendida
+     (luz arriba-izquierda, reflejo abajo-derecha) */
   background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)), rgba(12, 12, 12, .66);
   color: var(--sobre-negro); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); pointer-events: auto;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .62), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .22),
@@ -66,9 +67,6 @@ a { color: inherit; }
 .cabecera .menu a { color: rgba(255, 255, 255, .88); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
 .cabecera .menu a:hover { color: #fff; }
 .cabecera .marca { text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
-/* con refracción: la orilla queda clara (ahí se ve cómo se dobla lo de atrás) y la franja del menú, más oscura para que se lea */
-.cabecera .envoltura.liquido { background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)),
-  linear-gradient(rgba(12, 12, 12, calc(var(--tinte, .45) * .4)), rgba(12, 12, 12, var(--tinte, .45)) 36% 64%, rgba(12, 12, 12, calc(var(--tinte, .45) * .4))); }
 .marca { display: flex; align-items: center; gap: var(--e-3); font-weight: 600; font-size: var(--t-20); text-decoration: none; min-height: 44px; }
 /* el logo de BloK, igual que el ícono de la app: cuadrado negro de esquinas redondeadas, escudo verde relleno y ✓ calado */
 .marca-icono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #000; color: var(--verde); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }

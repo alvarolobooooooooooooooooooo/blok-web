@@ -92,7 +92,11 @@ a { color: inherit; }
   background: linear-gradient(110deg, #f7f7f7 0%, #e4e4e4 38%, #d6d6d6 62%, #ececec 100%);
   box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000;
   transform: rotateX(6deg) rotateY(-16deg) rotateZ(1deg); will-change: transform; }
-.pantalla-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #f6f6f4; object-fit: cover; cursor: pointer; }
+.pantalla-video video { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #0a0a0a; object-fit: cover; cursor: pointer; }
+/* la pantalla APAGADA: mientras el video carga (y antes de encenderse) por dentro se ve negra, como un teléfono apagado,
+   no el marco claro (el usuario: «va en blanco mientras carga el video… contrasta mucho» con la página negra) */
+.pantalla-video::before { content: ""; position: absolute; inset: 9px; border-radius: 22px; pointer-events: none;
+  background: linear-gradient(160deg, #171717 0%, #0b0b0b 42%, #050505 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 /* la línea de luz alrededor del video (como la de Gemini, en colores BloK): un destello verde y blanco que le da la
    vuelta al borde. Va DETRÁS de la pantalla (translateZ negativo): solo se ve lo que sobresale y su brillo en el negro */
 .luz-video { position: absolute; inset: -3px; border-radius: 33px; overflow: hidden; pointer-events: none; transform: translateZ(-1px); }
@@ -118,6 +122,7 @@ a { color: inherit; }
 @media (max-width: 979.98px) {
   .pantalla-video { padding: 6px; border-radius: 22px; transform: rotateX(4deg) rotateY(-9deg); }
   .pantalla-video video { border-radius: 16px; }
+  .pantalla-video::before { inset: 6px; border-radius: 16px; }
   .luz-video { border-radius: 25px; } .luz-video--brillo { border-radius: 32px; }
   .escuchar { left: 12px; bottom: 12px; min-height: 40px; gap: 8px; padding: 4px 14px 4px 4px; font-size: var(--t-14); translate: none; }
   .escuchar .circulo { width: 32px; height: 32px; }
@@ -130,7 +135,8 @@ a { color: inherit; }
 /* el video del banner es VERTICAL (9:16, como un reel): pantalla angosta y alta, centrada en su columna, con la misma luz
    y la misma inclinación; en computadora su alto manda (no más de lo que cabe en la pantalla) */
 .pantalla-video.vertical { width: min(78vw, 340px); justify-self: center; border-radius: 34px; }
-.pantalla-video.vertical video { aspect-ratio: 9 / 16; border-radius: 26px; background: #141414; }
+.pantalla-video.vertical video { aspect-ratio: 9 / 16; border-radius: 26px; background: #0a0a0a; }
+.pantalla-video.vertical::before { border-radius: 26px; }
 .pantalla-video.vertical .luz-video { border-radius: 37px; }
 .pantalla-video.vertical .luz-video--brillo { border-radius: 44px; }
 @media (min-width: 980px) {
@@ -139,6 +145,7 @@ a { color: inherit; }
 @media (max-width: 979.98px) {
   .pantalla-video.vertical { border-radius: 26px; }
   .pantalla-video.vertical video { border-radius: 20px; }
+  .pantalla-video.vertical::before { border-radius: 20px; }
   .pantalla-video.vertical .luz-video { border-radius: 29px; } .pantalla-video.vertical .luz-video--brillo { border-radius: 36px; }
 }
 /* iPhone (16 o 15 Pro, pantalla de 393×852 pt), igual que en los carruseles de Instagram: marco de titanio de 6 pt + vidrio negro de 7 pt + pantalla de
@@ -425,7 +432,7 @@ section[id], #app { scroll-margin-top: 96px; }
 .marco-video { position: relative; padding: 9px; border-radius: 30px;
   background: linear-gradient(110deg, #f7f7f7 0%, #e4e4e4 38%, #d6d6d6 62%, #ececec 100%);
   box-shadow: 0 0 0 1.5px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000; }
-.marco-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #e1e2de; object-fit: cover; cursor: pointer; }
+.marco-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #0a0a0a; object-fit: cover; cursor: pointer; }
 @media (max-width: 979.98px) {
   .marco-video { padding: 6px; border-radius: 22px; }
   .marco-video video { border-radius: 16px; }

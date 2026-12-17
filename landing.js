@@ -360,4 +360,90 @@
     };
     requestAnimationFrame(girar);
   }
+
+  /* ── En computadora, la barra espaciadora baja de sección en sección, SUAVE (usuario, 2026-12-17: «si aprieto espacio
+     para ir bajando no baja precisamente a cada sección» · «que baje smooth, no que baje de un solo»).
+     El navegador baja «una pantalla menos 40 px» y las secciones no miden eso. Aquí cada espacio (o Av Pág) va a la
+     siguiente parada: el inicio de cada sección queda justo debajo de la barra de arriba, y los bloques grandes de
+     adentro (el video, cada paso de la app —centrado, para que cambie el teléfono—, las filas de tarjetas, los planes,
+     las preguntas) también son paradas. Nunca se salta algo que no se vio: si no hay parada a menos de una pantalla,
+     baja una pantalla. Mayús + espacio (o Re Pág) sube igual. En un botón, enlace, video o pregunta, el espacio hace
+     lo de siempre. Solo en compu con teclado y mouse; en celular no cambia nada. Con «reducir movimiento», salta. */
+  {
+    const enCompu = matchMedia('(min-width: 980px) and (hover: hover) and (pointer: fine)');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    const INICIOS = '.datos, .seccion > .envoltura > .antetitulo, .prueba, .cierre h2';
+    const PARADAS = INICIOS + ', .video-funciona, .momento, .rejilla > *, .kit-plano, .kit-lista, .comparar, .planes, .planes-todos, .preguntas > details';
+    const raiz = document.documentElement;
+    // posición en la página sin transformaciones (lo que entra con «revela» puede estar corrido mientras aparece)
+    const yDe = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const paradas = () => {
+      const H = innerHeight, max = raiz.scrollHeight - H;
+      const cab = document.querySelector('.cabecera');
+      const arriba = (cab ? cab.getBoundingClientRect().bottom : 0) + 28;   // lo que entra queda 28 px debajo de la barra
+      const lista = [{ y: 0, inicio: true }];
+      for (const el of document.querySelectorAll(PARADAS)) {
+        if (!el.offsetParent) continue;                                     // escondido (p. ej. solo en celular)
+        const y = el.matches('.momento') ? yDe(el) + el.offsetHeight / 2 - H / 2 : yDe(el) - arriba;
+        lista.push({ y: Math.round(Math.max(0, Math.min(max, y))), inicio: el.matches(INICIOS), paso: el.matches('.momento') });
+      }
+      lista.sort((a, b) => a.y - b.y);
+      const unicas = [];                                                    // dos tarjetas de la misma fila = una parada
+      for (const p of lista) {
+        const u = unicas[unicas.length - 1];
+        if (u && p.y - u.y < 6) u.inicio = u.inicio || p.inicio; else unicas.push({ ...p });
+      }
+      return { lista: unicas, H, max, arriba };
+    };
+    const siguiente = (y0, dir) => {
+      const { lista, H, max, arriba } = paradas();
+      // lo más lejos que se puede ir sin saltarse nada (los pasos de la app tienen aire arriba y abajo: un poco más);
+      // y nada de pasitos: lo que no es inicio de sección queda al menos a un tercio de pantalla
+      const alcance = (p) => H - 16 + (p.paso ? 120 : 0), minimo = H * 0.3;
+      if (dir > 0) {
+        const cerca = lista.filter((p) => p.y > y0 + 8 && p.y <= y0 + alcance(p) && (p.inicio || p.y >= y0 + minimo));
+        const inicio = cerca.find((p) => p.inicio);                         // nunca pasar de largo el inicio de una sección
+        if (inicio) return inicio.y;
+        if (cerca.length) return cerca[cerca.length - 1].y;
+        return Math.min(max, y0 + H - arriba - 40);
+      }
+      const cerca = lista.filter((p) => p.y < y0 - 8 && p.y >= y0 - alcance(p) && (p.inicio || p.y <= y0 - minimo));
+      const inicios = cerca.filter((p) => p.inicio);
+      if (inicios.length) return inicios[inicios.length - 1].y;
+      if (cerca.length) return cerca[0].y;
+      return Math.max(0, y0 - (H - arriba - 40));
+    };
+    // el movimiento: arranca despacio, va rápido y frena al llegar (≈ 0.6–0.9 s según la distancia)
+    const entraSale = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const sale = (t) => 1 - Math.pow(1 - t, 3);                             // si ya iba bajando, sigue sin frenar antes
+    let viaje = null;
+    const parar = () => { if (viaje) { cancelAnimationFrame(viaje.raf); viaje = null; raiz.style.scrollBehavior = ''; } };
+    const ir = (destino) => {
+      const seguia = !!viaje;
+      parar();
+      const desde = scrollY, d = destino - desde;
+      if (Math.abs(d) < 2) return;
+      if (quieto.matches) { raiz.style.scrollBehavior = 'auto'; scrollTo(0, destino); raiz.style.scrollBehavior = ''; return; }
+      const dur = Math.min(900, 560 + Math.abs(d) * 0.2), t0 = performance.now(), curva = seguia ? sale : entraSale;
+      raiz.style.scrollBehavior = 'auto';                                   // el «scroll-behavior: smooth» de la página no debe sumarse
+      viaje = { destino };
+      const paso = (ahora) => {
+        const k = Math.min(1, (ahora - t0) / dur);
+        scrollTo(0, desde + d * curva(k));                                  // sin «behavior»: Safari viejo no conoce «instant»
+        if (k < 1) viaje.raf = requestAnimationFrame(paso); else parar();
+      };
+      viaje.raf = requestAnimationFrame(paso);
+    };
+    ['wheel', 'touchstart', 'mousedown'].forEach((ev) => addEventListener(ev, parar, { passive: true }));
+    document.addEventListener('keydown', (e) => {
+      if (!enCompu.matches || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const esEspacio = e.key === ' ' || e.code === 'Space';
+      const dir = (esEspacio && !e.shiftKey) || e.key === 'PageDown' ? 1 : (esEspacio && e.shiftKey) || e.key === 'PageUp' ? -1 : 0;
+      if (!dir) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, button, a, video, audio, summary, details, [contenteditable], [role="button"], [tabindex]:not([tabindex="-1"])')) return;
+      e.preventDefault();
+      ir(siguiente(viaje ? viaje.destino : scrollY, dir));                  // apretar varias veces encadena las paradas
+    });
+  }
 })();

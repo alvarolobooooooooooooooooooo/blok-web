@@ -710,7 +710,7 @@ const VIDRIO_LIQUIDO = false;
 
   // el centro casi sin desenfoque (usuario: «lo que se le pone atrás para que se pueda leer el texto no se tiene que notar»);
   // el menú se lee por la sombra fina de sus letras (estilos.css), no por oscurecer el vidrio
-  const BLUR = 0.4, CENTRO = 1.6, FUERZA = 14, BISEL = 24;   // px de CSS; con fuerza 17 y bisel 22 la orilla se plegaba (mosaico)
+  const BLUR = 0.4, CENTRO = 1.6, FUERZA = 10, BISEL = 14;   // orilla fina (antes 24 px de 64: un título grande detrás salía estirado en rayas)   // px de CSS; con fuerza 17 y bisel 22 la orilla se plegaba (mosaico)
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
@@ -804,6 +804,7 @@ const VIDRIO_LIQUIDO = false;
   const secciones = [...principal.children];
   const copias = new Map();           // sección → { clon, piezas, fijos, pares, congeladas, arriba }
   const gemelo = new WeakMap();       // cada elemento de verdad → el suyo en la copia
+  const deVerdad = new WeakMap();     // y al revés
   const repetidas = new WeakMap();    // cada elemento de la copia → las animaciones hechas con código que ya repite
   let replicas = [];                  // [la de la copia, la de verdad]
   let medidas = [], hechas = 0, x0 = 0, fy = 0, movio = 0, yAntes = -1;
@@ -920,21 +921,37 @@ const VIDRIO_LIQUIDO = false;
     const cs = getComputedStyle(o);
     for (const p of props) if (p in cs) c.style[p] = cs[p];
     if (cs.transform.startsWith('matrix3d')) c.style.transform = plano(cs.transform);
+    invisible(c, cs);
   };
-  // ¿algo adentro se coloca respecto de este? (un hijo absolute, o un ::before/::after absolute suyo o de un hijo normal:
-  // la luz del borde de las tarjetas). Si es así, tiene que seguir «relative» en la copia
+  // lo que todavía no aparece (opacidad 0: las letras de los títulos y las tarjetas antes de revelarse) es invisible, pero con
+  // opacidad 0 y su transform cada pieza es una capa aparte que Safari igual pasa por el filtro. En la copia va con opacidad
+  // normal, escondido y sin transform: mismo lugar, no se ve, y no es capa. Cuando aparece de verdad, aparece en la copia
+  const invisible = (c, cs) => {
+    if (parseFloat(cs.opacity) === 0) {              // (siempre la de verdad: la de la copia la pone esto mismo)
+      c.style.opacity = '1'; c.style.visibility = 'hidden'; c.style.transform = 'none'; c.style.translate = 'none'; c.style.scale = 'none';
+      c.dataset.vidrioNoAparece = '';
+    } else if ('vidrioNoAparece' in c.dataset) { delete c.dataset.vidrioNoAparece; c.style.visibility = ''; }
+  };
+  // en la copia, lo «relative» que no se corre, no tiene z-index y no tiene nada colocado respecto de él (hijos absolute, o un
+  // ::before/::after absolute suyo o de un hijo normal) va normal: cada capa posicionada Safari la pinta ENTERA en cada cuadro.
+  // Se mira YA en la copia, donde no están la luz del borde de las tarjetas ni otros adornos que la copia no lleva
   const PSEUDO = ['::before', '::after'];
-  const colocaAdentro = (o) => {
-    const colocado = (e) => PSEUDO.some((ps) => /^(absolute|fixed)$/.test(getComputedStyle(e, ps).position));
-    if (colocado(o)) return true;
-    for (const h of o.querySelectorAll('*')) {
-      if (h.offsetParent !== o) continue;              // se coloca respecto de otro (o es de los de adentro de un posicionado)
-      const pos = getComputedStyle(h).position;
-      if (pos === 'absolute' || pos === 'fixed') return true;
-      if (pos === 'static' && colocado(h)) return true;
+  const conAdorno = (e) => PSEUDO.some((ps) => { const x = getComputedStyle(e, ps); return x.display !== 'none' && x.content !== 'none' && x.content !== 'normal' && /^(absolute|fixed)$/.test(x.position); });
+  const aplanar = (c) => {
+    const cs = getComputedStyle(c);
+    if (cs.position !== 'relative' || cs.zIndex !== 'auto' || parseFloat(cs.top) || parseFloat(cs.left) || parseFloat(cs.bottom) || parseFloat(cs.right)) return;
+    if (conAdorno(c)) return;
+    for (const h of c.querySelectorAll('*')) {
+      if (h.offsetParent !== c) continue;
+      const hp = getComputedStyle(h);
+      if (hp.display === 'none') continue;
+      if (hp.position === 'absolute' || hp.position === 'fixed' || (hp.position === 'static' && conAdorno(h))) return;
     }
-    return false;
+    c.style.position = 'static';
   };
+  // una inclinación que ya casi no se nota (el video del inicio se endereza al bajar) va sin transform: una capa menos
+  const casiNada = (t) => { const m = /^matrix\(([^)]*)\)$/.exec(t); if (!m) return false; const [a, b, c, d, e, f] = m[1].split(',').map(Number);
+    return Math.abs(a - 1) < .01 && Math.abs(d - 1) < .01 && Math.abs(b) < .01 && Math.abs(c) < .01 && Math.abs(e) < .5 && Math.abs(f) < .5; };
   // las sombras grandes y difuminadas de afuera (la del teléfono es de 90 px) no van en la copia: sobre la página negra no se
   // ven, y Safari las pinta enteras en cada cuadro (el teléfono de «La app» hacía cada cuadro 25 ms más lento). Las finas y las
   // de adentro (bordes, brillos) se quedan
@@ -958,6 +975,7 @@ const VIDRIO_LIQUIDO = false;
       }
     }
     if (cs.transform.startsWith('matrix3d')) c.style.transform = plano(cs.transform);
+    if (casiNada(c.style.transform || cs.transform)) c.style.transform = 'none';
     // también lo 3D hecho con translate/rotate/scale sueltos (el botón «Toca para escuchar» lleva translate: 0 0 22px): con uno
     // solo en la copia, Safari deja el vidrio vacío (se veía transparente, sin doblar)
     const tr = (cs.translate || 'none').split(' ');
@@ -968,17 +986,15 @@ const VIDRIO_LIQUIDO = false;
     if (sc.length > 2) c.style.scale = sc.slice(0, 2).join(' ');
     const sombra = sinSombraGrande(cs.boxShadow);
     if (sombra) c.style.boxShadow = sombra;
-    // lo «relative» que no se corre, no tiene capa propia (z-index) y no tiene nada colocado adentro, va normal en la copia:
-    // cada capa posicionada Safari la pasa ENTERA por el filtro (el inicio, que es relative, hacía cada cuadro 50 ms más lento)
-    if (cs.position === 'relative' && cs.zIndex === 'auto' && !parseFloat(cs.top) && !parseFloat(cs.left) && !parseFloat(cs.bottom) && !parseFloat(cs.right)
-      && !colocaAdentro(o)) c.style.position = 'static';
     if (cs.position === 'sticky') {                    // lo «sticky» se acomoda luego a donde está de verdad
       const f = cp.fijos.find((x) => x[0] === o);
       c.style.position = 'relative'; c.style.top = f ? f[3] : '0px';
       if (f) f[1] = c; else cp.fijos.push([o, c, 0, '0px']);
     }
     const pz = cp.piezaDe && cp.piezaDe.get(c);       // lo escondido por estar lejos, sigue escondido
+    invisible(c, cs);
     if (pz) { pz[6] = c.style.visibility; if (pz[4] === 'hidden') c.style.visibility = 'hidden'; else pz[4] = pz[6]; }
+    if (c.isConnected && cs.position !== 'sticky') { c.style.position = c.style.position === 'static' ? '' : c.style.position; aplanar(c); }
   };
   const sincronizar = (o, c, a) => {
     const propias = c.getAnimations ? c.getAnimations() : [];
@@ -997,7 +1013,7 @@ const VIDRIO_LIQUIDO = false;
   const limpiar = (orig, clon, cp) => {
     const oT = [orig, ...orig.querySelectorAll('*')], cT = [clon, ...clon.querySelectorAll('*')];
     for (let i = 0; i < oT.length; i++) {
-      gemelo.set(oT[i], cT[i]);
+      gemelo.set(oT[i], cT[i]); deVerdad.set(cT[i], oT[i]);
       ajustar(oT[i], cT[i], cp);
       if (oT[i].tagName === 'IMG' && cT[i].loading === 'lazy') {   // la foto de la copia, en cuanto la de verdad ya está
         const c = cT[i];
@@ -1073,13 +1089,18 @@ const VIDRIO_LIQUIDO = false;
     recorte.style.transform = '';                      // sin la fracción, para medir bien
     if (vieja) vieja.clon.replaceWith(cp.clon); else lienzo.appendChild(cp.clon);
     copias.set(s, cp);
+    for (const e of [cp.clon, ...cp.clon.querySelectorAll('*')]) if (!cp.fijos.some((f) => f[1] === e)) aplanar(e);
     for (const [o, c, a] of cp.porSincronizar) sincronizar(o, c, a);
     cp.porSincronizar = [];
     medirSeccion(cp);
   };
   // la primera vez: una sección por vez, en orden (así la página no se traba al abrir); si la barra llega antes, ya
   const hastaSeccion = (k) => { while (hechas <= Math.min(k, secciones.length - 1)) clonarSeccion(secciones[hechas++]); };
-  const seguirCopiando = () => { if (hechas < secciones.length) { hastaSeccion(hechas); setTimeout(seguirCopiando, 30); } else medirTodo(); };
+  const seguirCopiando = () => {
+    if (hechas >= secciones.length) { medirTodo(); return; }
+    if (performance.now() - movio < 250) { setTimeout(seguirCopiando, 150); return; }   // mientras se desliza, no: sería un tirón
+    hastaSeccion(hechas); setTimeout(seguirCopiando, 30);
+  };
 
   // ── al día: lo que cambia de clase o de estilo se pasa a su copia; lo que cambia de contenido rehace esa sección ──
   const sucias = new Set();
@@ -1130,9 +1151,19 @@ const VIDRIO_LIQUIDO = false;
       const cp = copias.get(s);
       if (!cp) continue;
       for (const p of cp.pares) estiloVideo(p);       // si aparece con un fundido, la copia también
+      // lo que estaba sin aparecer y ya apareció sin que nada cambie en la página (las letras de los títulos se revelan con una
+      // animación hecha con código que al terminar se borra): en la copia aparece también (si no, salían palabras a pedazos)
+      for (const c of cp.clon.querySelectorAll('[data-vidrio-no-aparece]')) {
+        const o = deVerdad.get(c);
+        if (!o) continue;
+        invisible(c, getComputedStyle(o));
+        const pz = cp.piezaDe && cp.piezaDe.get(c);
+        if (pz) { pz[6] = c.style.visibility; if (pz[4] === 'hidden') c.style.visibility = 'hidden'; else pz[4] = pz[6]; }
+      }
       cp.congeladas = cp.congeladas.filter(([o, c, props]) => {
         congelar(o, c, props);
-        const pz = cp.piezaDe && cp.piezaDe.get(c); if (pz && pz[4] === 'hidden') c.style.visibility = 'hidden';
+        const pz = cp.piezaDe && cp.piezaDe.get(c);   // lo suyo (puede haber aparecido), y lo escondido por estar lejos, escondido
+        if (pz) { pz[6] = c.style.visibility; if (pz[4] === 'hidden') c.style.visibility = 'hidden'; else pz[4] = pz[6]; }
         return animacionesDe(o).some((x) => x.playState === 'running');
       });
     }
@@ -1216,5 +1247,9 @@ const VIDRIO_LIQUIDO = false;
     colocar();
     setTimeout(seguirCopiando, 60);
   };
-  if (document.readyState === 'complete') listo(); else addEventListener('load', listo, { once: true });
+  // en cuanto existe la página, sin esperar a que carguen videos y fotos (usuario: «si daba refresh iniciaba en negro solo con el
+  // blur y hasta después agarraba el liquid glass»); cuando terminan de cargar las letras y las fotos, se vuelve a medir
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', listo, { once: true }); else listo();
+  addEventListener('load', pedirMedida, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedirMedida);
 })();

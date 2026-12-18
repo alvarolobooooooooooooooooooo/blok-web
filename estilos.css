@@ -47,6 +47,18 @@ a { color: inherit; }
 .boton--verde { background: var(--verde); color: var(--negro); box-shadow: 0 0 0 0 var(--verde-anillo); }
 .boton--verde .circulo { background: var(--negro); color: var(--verde); }
 .boton--verde:hover { box-shadow: 0 0 0 8px rgba(46, 217, 1, .18); }
+/* «Quiero BloK» del banner, de vidrio líquido con un brillo verde sutil (usuario, 2026-12-17): vidrio apenas verde con el brillo de
+   una luz arriba a la izquierda y la orilla encendida en verde; alrededor, un resplandor verde suave. La flecha, en verde, sigue llamando */
+.boton--vidrio { color: #fff;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .1)), rgba(46, 217, 1, .16);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(46, 217, 1, .45), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .7), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .25),
+    0 0 22px rgba(46, 217, 1, .26), 0 0 60px rgba(46, 217, 1, .1), 0 12px 30px rgba(0, 0, 0, .45);
+  transition: box-shadow .3s, background .3s, transform .25s var(--sale); }
+.boton--vidrio .circulo { background: var(--verde); color: var(--negro); box-shadow: 0 0 14px rgba(46, 217, 1, .45); }
+.boton--vidrio:hover { background: linear-gradient(150deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .14)), rgba(46, 217, 1, .24);
+  box-shadow: inset 0 0 0 1px rgba(46, 217, 1, .6), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .75), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .3),
+    0 0 30px rgba(46, 217, 1, .36), 0 0 80px rgba(46, 217, 1, .14), 0 12px 30px rgba(0, 0, 0, .45); }
 .boton--negro { background: var(--negro); color: var(--sobre-negro); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 .boton--negro .circulo { background: var(--verde); color: var(--negro); }
 .enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-top: 2px; }
@@ -82,8 +94,49 @@ a { color: inherit; }
 .vidrio-copia, .vidrio-copia *:not([data-vidrio-anima]), .vidrio-copia *::before, .vidrio-copia *::after { animation: none !important; }
 .vidrio-copia .luz-video { display: none !important; }
 .vidrio-copia .pantalla-video::before { display: none; }   /* la pantalla apagada: en la copia la pone la caja del video */
+/* En la copia, lo que Safari pintaría entero en cada cuadro va sin piezas posicionadas (cada una cerca de la barra hacía cada
+   cuadro 20–50 ms más lento): la luz que recorre el borde de las tarjetas y el aro del botón de los planes no van (son animadas:
+   congeladas se verían distintas), y los teléfonos y los marcos de video van como cuadrícula de una celda, todo en su lugar */
+.vidrio-copia .paso::after, .vidrio-copia .tarjeta::after, .vidrio-copia .plan::after, .vidrio-copia .comparar::after,
+.vidrio-copia .prueba::after, .vidrio-copia .plan::before { display: none !important; }
+.vidrio-copia .plan .boton { position: static !important; }
+.vidrio-copia .telefono, .vidrio-copia .pantalla { position: static !important; display: grid; grid-template: 100% / 100%; }   /* display sin !important: lo que la página esconde sigue escondido */
+.vidrio-copia .telefono > *, .vidrio-copia .telefono::before, .vidrio-copia .telefono::after,
+.vidrio-copia .pantalla > *, .vidrio-copia .pantalla::before, .vidrio-copia .pantalla::after { position: static !important; grid-area: 1 / 1; min-width: 0; min-height: 0; }
+.vidrio-copia .telefono::before { align-self: stretch; justify-self: stretch; margin: 0 calc(-3 * 100cqw / 419); }
+.vidrio-copia .telefono::after { align-self: start; justify-self: center; margin: calc(24 * 100cqw / 419) 0 0; }
+.vidrio-copia .pantalla::before { align-self: start; justify-self: start; margin: 14px 0 0 13%; }
+@supports (width: 1cqw) { .vidrio-copia .pantalla::before { margin: calc(19 * var(--pt)) 0 0 calc(51 * var(--pt)); } }
+.vidrio-copia .pantalla img { align-self: end; transform: none !important; }
+/* sin z-index (en una cuadrícula, una pieza con z-index es una capa aparte: Safari la pintaba entera); el orden de pintado lo da «order»:
+   la hora y los íconos encima de la captura, la isla encima de la pantalla */
+.vidrio-copia .telefono::before, .vidrio-copia .telefono::after, .vidrio-copia .pantalla::before, .vidrio-copia .pantalla::after,
+.vidrio-copia .plan .boton { z-index: auto !important; }
+.vidrio-copia .telefono::after, .vidrio-copia .pantalla::before, .vidrio-copia .pantalla::after { order: 1; }
+/* la pantalla bloqueada con los avisos (tarjeta grande): el fondo (la imagen del lienzo) ocupa las tres filas; fecha, hora y avisos,
+   cada uno en su fila. En el celular los avisos apilados van en una celda; el de adelante se pinta último (order, sin z-index) */
+.vidrio-copia .bloqueo { position: static !important; display: grid; grid-template-columns: 100%; }
+.vidrio-copia .bloqueo > .bloqueo-lienzo { position: static !important; grid-row: 1 / span 3; grid-column: 1; margin: calc(-1 * var(--e-8)) !important; max-width: none !important; }
+.vidrio-copia .bloqueo > .bloqueo-fecha { grid-row: 1; grid-column: 1; }
+.vidrio-copia .bloqueo > .bloqueo-hora { grid-row: 2; grid-column: 1; }
+.vidrio-copia .bloqueo > .pila-avisos { grid-row: 3; grid-column: 1; }
+.vidrio-copia .pila-avisos .aviso { z-index: auto !important; }
+@media (max-width: 1079.98px) {
+  .vidrio-copia .pila-avisos { position: static !important; display: grid; grid-template: 100% / 100%; }
+  .vidrio-copia .pila-avisos .aviso { position: static !important; grid-area: 1 / 1; align-self: end; }
+  .vidrio-copia .pila-avisos .aviso:nth-child(1) { order: 2; }
+  .vidrio-copia .pila-avisos .aviso:nth-child(2) { order: 1; margin-bottom: 22px; }
+  .vidrio-copia .pila-avisos .aviso:nth-child(3) { margin-bottom: 42px; }
+}
+/* el número grande de cada paso: flota a la derecha, en el mismo lugar, sin empujar el texto (su caja queda de alto negativo) */
+.vidrio-copia .paso-num { position: static !important; float: right; margin: calc(14px - var(--e-8)) calc(24px - var(--e-8)) -400px 0; }
+.vidrio-copia .recorrido-fijo .pantalla img:not(.activa) { display: none !important; }
+.vidrio-copia .pantalla-video, .vidrio-copia .marco-video { position: static !important; display: grid; grid-template-columns: 100%; }
+.vidrio-copia .pantalla-video > *, .vidrio-copia .marco-video > * { position: static !important; grid-area: 1 / 1; }
+.vidrio-copia .pantalla-video > .escuchar, .vidrio-copia .marco-video > .escuchar { align-self: end; justify-self: start; margin: 0 0 17px 17px; }
+@media (max-width: 979.98px) { .vidrio-copia .pantalla-video > .escuchar, .vidrio-copia .marco-video > .escuchar { margin: 0 0 6px 6px; } }
 .cabecera .envoltura.liquido { -webkit-backdrop-filter: none; backdrop-filter: none;
-  background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)), rgba(12, 12, 12, .16); }
+  background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)), rgba(12, 12, 12, .42); }   /* más oscuro (usuario: «se ve muy transparente») */
 /* sin franja oscura detrás del menú (usuario: «no se tiene que notar»): las letras llevan una sombra fina pegada, como en el iPhone */
 .cabecera .envoltura.liquido .menu a, .cabecera .envoltura.liquido .marca { text-shadow: 0 0 1px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .55), 0 0 9px rgba(0, 0, 0, .28); }
 /* sobre el vidrio el menú va en blanco con una sombra suave: se lee aunque pase algo claro por detrás */
@@ -140,17 +193,23 @@ a { color: inherit; }
 @keyframes luz-gira { to { rotate: 360deg; } }
 /* «Escuchar»: grande y claro (lo usan también personas mayores); flota un poco delante de la pantalla */
 .escuchar { position: absolute; left: 26px; bottom: 26px; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 20px 5px 5px;
-  border: 0; border-radius: var(--pildora); background: rgba(10, 10, 10, .86); color: #fff; font: 600 var(--t-16)/1 var(--letra); cursor: pointer;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .1); translate: 0 0 22px; transition: scale .25s var(--sale), background .2s; }
+  border: 0; border-radius: var(--pildora); color: #fff; font: 600 var(--t-16)/1 var(--letra); cursor: pointer; text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  /* de vidrio líquido (usuario, 2026-12-17): el video se ve desenfocado a través del botón (eso lo hace la tarjeta gráfica: siempre
+     fluido), con el brillo de una luz arriba a la izquierda y la orilla encendida; un tinte oscuro leve para que se lea sobre lo claro */
+  --orilla-escuchar: inset 0 0 0 1px rgba(255, 255, 255, .2), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .7), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .25),
+    0 12px 28px rgba(0, 0, 0, .3);
+  background: linear-gradient(150deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .1)), rgba(10, 10, 10, .42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: var(--orilla-escuchar); translate: 0 0 22px; transition: scale .25s var(--sale), background .2s; }
 .escuchar[hidden] { display: none; }
 .escuchar .circulo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--verde); color: #000; }
 .escuchar .ic { width: 22px; height: 22px; }
-.escuchar:hover { scale: 1.04; background: #000; }
+.escuchar:hover { scale: 1.04; background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .14)), rgba(10, 10, 10, .52); }
 .escuchar:active { scale: .97; }
 .escuchar[aria-pressed="true"] .circulo { background: #fff; }
 /* el navegador no dejó sonar al entrar: el botón late para que se note que hay que tocar */
 .escuchar.llamando { animation: llamar 1.4s ease-in-out infinite; }
-@keyframes llamar { 0%, 100% { box-shadow: 0 12px 28px rgba(0, 0, 0, .3), 0 0 0 0 rgba(46, 217, 1, .55); } 60% { box-shadow: 0 12px 28px rgba(0, 0, 0, .3), 0 0 0 12px rgba(46, 217, 1, 0); } }
+@keyframes llamar { 0%, 100% { box-shadow: var(--orilla-escuchar), 0 0 0 0 rgba(46, 217, 1, .55); } 60% { box-shadow: var(--orilla-escuchar), 0 0 0 12px rgba(46, 217, 1, 0); } }
 @media (max-width: 979.98px) {
   .pantalla-video { padding: 6px; border-radius: 22px; transform: rotateX(4deg) rotateY(-9deg); }
   .pantalla-video video { border-radius: 16px; }
@@ -184,22 +243,28 @@ a { color: inherit; }
    393×852 pt (franja de 59 para la hora, la isla, la señal, el wifi y la batería + la app de 393×793), Isla Dinámica de 126×37,
    botones a los lados y la rayita de inicio. --u = 1 pt del teléfono (419 pt de ancho en total) */
 .telefono { position: relative; width: min(320px, 78vw); aspect-ratio: 419 / 878; border-radius: 16.23% / 7.745%; container-type: inline-size;
-  background: linear-gradient(135deg, #f4f4f2 0%, #c9c9c6 22%, #ededeb 48%, #b9b9b6 78%, #e2e2df 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .16), inset 0 0 0 1px rgba(255, 255, 255, .75), 0 40px 90px rgba(0, 0, 0, .45);
+  /* titanio NEGRO con volumen (usuario, 2026-12-17: «toda la landing se ve calidad y esa sección no» → «usa el celular titanio negro»):
+     el metal con brillos de luz y la orilla encendida arriba a la izquierda y con reflejo abajo a la derecha. Detrás va el brillo verde de la marca
+     (.recorrido-fijo::before, .momento::before): sobre el negro una sombra negra no se ve y el teléfono flotaba en el vacío */
+  background: linear-gradient(140deg, #5a5a5e 0%, #232326 16%, #3a3a3e 36%, #18181a 60%, #2c2c30 80%, #4a4a4e 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .22), inset 1.5px 2px 1px -1px rgba(255, 255, 255, .55),
+    inset -1px -1.5px 1px -1px rgba(255, 255, 255, .2);
   transform-style: preserve-3d; transition: transform .8s var(--sale); }
 .telefono::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-3 * 100cqw / 419); right: calc(-3 * 100cqw / 419); pointer-events: none;
   background:
-    linear-gradient(90deg, #a5a5a2, #e2e2df) 0 calc(118 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(34 * 100cqw / 419) no-repeat,
-    linear-gradient(90deg, #a5a5a2, #e2e2df) 0 calc(176 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(62 * 100cqw / 419) no-repeat,
-    linear-gradient(90deg, #a5a5a2, #e2e2df) 0 calc(252 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(62 * 100cqw / 419) no-repeat,
-    linear-gradient(270deg, #a5a5a2, #e2e2df) 100% calc(208 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(98 * 100cqw / 419) no-repeat; }
+    linear-gradient(90deg, #1c1c1e, #4a4a4e) 0 calc(118 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(34 * 100cqw / 419) no-repeat,
+    linear-gradient(90deg, #1c1c1e, #4a4a4e) 0 calc(176 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(62 * 100cqw / 419) no-repeat,
+    linear-gradient(90deg, #1c1c1e, #4a4a4e) 0 calc(252 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(62 * 100cqw / 419) no-repeat,
+    linear-gradient(270deg, #1c1c1e, #4a4a4e) 100% calc(208 * 100cqw / 419) / calc(3 * 100cqw / 419) calc(98 * 100cqw / 419) no-repeat; }
 .telefono::after { content: ""; position: absolute; top: calc(24 * 100cqw / 419); left: 50%; width: calc(126 * 100cqw / 419); height: calc(37 * 100cqw / 419);
   margin-left: calc(-63 * 100cqw / 419); border-radius: var(--pildora); background: #000; z-index: 3; }
 .pantalla { position: relative; height: calc(100% - 12 * 100cqw / 419); margin: calc(6 * 100cqw / 419); border: calc(7 * 100cqw / 419) solid #050505;
   border-radius: calc(62 * 100cqw / 419); overflow: hidden; background: #0b0b0b; container-type: inline-size; --pt: calc(100cqw / 393); }
 .pantalla::before { content: "9:54"; position: absolute; z-index: 2; top: 14px; left: 13%; font: 600 15px/20px var(--ios); color: #fff; letter-spacing: -.02em; }
 .pantalla::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 75 13'%3E%3Cg fill='%23fff'%3E%3Crect x='0' y='8.5' width='3' height='4' rx='.8'/%3E%3Crect x='5' y='6' width='3' height='6.5' rx='.8'/%3E%3Crect x='10' y='3.5' width='3' height='9' rx='.8'/%3E%3Crect x='15' y='.5' width='3' height='12' rx='.8'/%3E%3Cpath transform='translate(24 .5)' d='M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.5 1.3l1.2-1.3A7 7 0 0 0 8 4a7 7 0 0 0-4.7 1.8l1.2 1.3c1-.8 2.2-1.3 3.5-1.3zm0 3.5c-.5 0-1 .2-1.3.5L8 11.2l1.3-1.4c-.3-.3-.8-.5-1.3-.5z'/%3E%3Crect x='48' y='2' width='17' height='9' rx='2.5'/%3E%3Cpath d='M71 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z' fill-opacity='.45'/%3E%3C/g%3E%3Crect x='46.5' y='.5' width='23' height='12' rx='3.8' fill='none' stroke='%23fff' stroke-opacity='.4'/%3E%3C/svg%3E") no-repeat right calc(32 * var(--pt)) top calc(23 * var(--pt)) / auto calc(12.5 * var(--pt)),
+  /* primero, un reflejo leve en diagonal sobre el vidrio de la pantalla; después, los íconos de la barra de estado y la rayita */
+  background: linear-gradient(118deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .02) 40%, transparent 40.3%) 0 0 / 100% 100% no-repeat,
+              url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 75 13'%3E%3Cg fill='%23fff'%3E%3Crect x='0' y='8.5' width='3' height='4' rx='.8'/%3E%3Crect x='5' y='6' width='3' height='6.5' rx='.8'/%3E%3Crect x='10' y='3.5' width='3' height='9' rx='.8'/%3E%3Crect x='15' y='.5' width='3' height='12' rx='.8'/%3E%3Cpath transform='translate(24 .5)' d='M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.5 1.3l1.2-1.3A7 7 0 0 0 8 4a7 7 0 0 0-4.7 1.8l1.2 1.3c1-.8 2.2-1.3 3.5-1.3zm0 3.5c-.5 0-1 .2-1.3.5L8 11.2l1.3-1.4c-.3-.3-.8-.5-1.3-.5z'/%3E%3Crect x='48' y='2' width='17' height='9' rx='2.5'/%3E%3Cpath d='M71 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z' fill-opacity='.45'/%3E%3C/g%3E%3Crect x='46.5' y='.5' width='23' height='12' rx='3.8' fill='none' stroke='%23fff' stroke-opacity='.4'/%3E%3C/svg%3E") no-repeat right calc(32 * var(--pt)) top calc(23 * var(--pt)) / auto calc(12.5 * var(--pt)),
               url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 139 5'%3E%3Crect width='139' height='5' rx='2.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center bottom calc(8 * var(--pt)) / calc(139 * var(--pt)) calc(5 * var(--pt)); }
 @supports (width: 1cqw) {
   .pantalla::before { top: calc(19 * var(--pt)); left: calc(51 * var(--pt)); font-size: calc(17 * var(--pt)); line-height: calc(22 * var(--pt)); }
@@ -265,6 +330,14 @@ section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero B
 
 /* la app: el teléfono se queda y la pantalla cambia al bajar (la «cámara que nunca se detiene») */
 .recorrido { display: grid; gap: var(--e-8); margin-top: var(--e-12); }
+/* el brillo verde detrás del teléfono: una imagen con grano (como sombra de CSS hacía escalones sobre el negro), sumada con «screen» */
+.recorrido-fijo::before, .momento::before { content: ""; position: absolute; z-index: 0; left: 50%; pointer-events: none; aspect-ratio: 1;
+  background: url("capturas/luz-telefono.webp?v=2") center / contain no-repeat; mix-blend-mode: screen; }
+.recorrido-fijo .telefono, .momento .telefono { z-index: 1; }
+.recorrido-fijo::before { top: 50%; width: min(820px, 150%); translate: -50% -50%; }
+.momento { position: relative; --tw: min(280px, 72vw); }
+.momento::before { bottom: calc(var(--tw) * 878 / 419 / 2); width: calc(var(--tw) * 2.3); translate: -50% 50%; }
+@media (min-width: 980px) { .momento::before { content: none; } }
 .recorrido-fijo { display: none; }
 @media (min-width: 980px) {
   .recorrido { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-16); }

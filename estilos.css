@@ -47,18 +47,19 @@ a { color: inherit; }
 .boton--verde { background: var(--verde); color: var(--negro); box-shadow: 0 0 0 0 var(--verde-anillo); }
 .boton--verde .circulo { background: var(--negro); color: var(--verde); }
 .boton--verde:hover { box-shadow: 0 0 0 8px rgba(46, 217, 1, .18); }
-/* «Quiero BloK» del banner, de vidrio líquido con un brillo verde sutil (usuario, 2026-12-17): vidrio apenas verde con el brillo de
-   una luz arriba a la izquierda y la orilla encendida en verde; alrededor, un resplandor verde suave. La flecha, en verde, sigue llamando */
+/* «Quiero BloK» del banner, de vidrio líquido sutil (usuario, 2026-12-17: la primera versión, con el borde y el resplandor verdes, «se ve
+   muy cargado, tiene que ser algo sutil y elegante»): vidrio casi neutro, una orilla fina que brilla arriba a la izquierda como el vidrio
+   de verdad y apenas un susurro de verde alrededor. El verde lo lleva solo el círculo de la flecha */
 .boton--vidrio { color: #fff;
-  background: linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .1)), rgba(46, 217, 1, .16);
-  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px rgba(46, 217, 1, .45), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .7), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .25),
-    0 0 22px rgba(46, 217, 1, .26), 0 0 60px rgba(46, 217, 1, .1), 0 12px 30px rgba(0, 0, 0, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .05) 100%), rgba(46, 217, 1, .035);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .5), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .16),
+    0 0 20px rgba(46, 217, 1, .07), 0 10px 28px rgba(0, 0, 0, .4);
   transition: box-shadow .3s, background .3s, transform .25s var(--sale); }
-.boton--vidrio .circulo { background: var(--verde); color: var(--negro); box-shadow: 0 0 14px rgba(46, 217, 1, .45); }
-.boton--vidrio:hover { background: linear-gradient(150deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .14)), rgba(46, 217, 1, .24);
-  box-shadow: inset 0 0 0 1px rgba(46, 217, 1, .6), inset 2px 3px 1.5px -1.5px rgba(255, 255, 255, .75), inset -2px -3px 2px -1.5px rgba(255, 255, 255, .3),
-    0 0 30px rgba(46, 217, 1, .36), 0 0 80px rgba(46, 217, 1, .14), 0 12px 30px rgba(0, 0, 0, .45); }
+.boton--vidrio .circulo { background: var(--verde); color: var(--negro); }
+.boton--vidrio:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, .07) 100%), rgba(46, 217, 1, .05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .6), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .2),
+    0 0 26px rgba(46, 217, 1, .12), 0 10px 28px rgba(0, 0, 0, .4); }
 .boton--negro { background: var(--negro); color: var(--sobre-negro); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 .boton--negro .circulo { background: var(--verde); color: var(--negro); }
 .enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-top: 2px; }
@@ -164,7 +165,12 @@ a { color: inherit; }
 @keyframes latido { 50% { box-shadow: 0 0 0 7px rgba(46, 217, 1, 0); } }
 .titular { font-weight: 500; letter-spacing: -.035em; line-height: 1.02; margin: var(--e-6) 0 var(--e-6); font-size: clamp(var(--t-40), 7.4vw, var(--t-72)); }
 .titular .esp, .titulo-seccion .esp { font-family: var(--especial); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
-.heroe .esp { color: var(--verde); text-shadow: 0 0 2px rgba(150, 255, 120, .9), 0 0 14px rgba(46, 217, 1, .55), 0 0 40px rgba(46, 217, 1, .35); }
+/* «a tu familia.» sigue a «conoce» sin cortarse (usuario, 2026-12-17: «se ve muy aparte»): sin el neón, apenas un halo; la itálica
+   un poco más grande para que su letra mida lo mismo que la otra (la de Instrument Serif es más bajita); nunca se parte en dos líneas
+   (en compu: «Una cámara / que conoce / a tu familia.»); y el color nace casi blanco junto a «conoce» y llega al verde
+   (letra por letra en landing.js, data-degradado; sin JS o sin movimiento, verde) */
+.heroe .esp { color: var(--verde); text-shadow: 0 0 28px rgba(46, 217, 1, .18); font-size: 1.12em; line-height: .91; white-space: nowrap; }
+.titular { text-wrap: balance; }
 .bajada { font-size: var(--t-20); line-height: 1.45; color: var(--sobre-negro-2); max-width: 34ch; margin: 0 0 var(--e-8); }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4) var(--e-6); }
 .heroe .enlace { color: var(--sobre-negro); }

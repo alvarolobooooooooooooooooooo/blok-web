@@ -224,8 +224,20 @@
     return letras;
   }
 
+  // un color que avanza letra por letra (data-degradado="desde hasta"): llega al segundo color en los primeros 3/4 de las letras
+  const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  function degradar(el) {
+    const [a, z] = el.dataset.degradado.split(/\s+/).map(rgb);
+    const ls = [...el.querySelectorAll('.letra')];
+    ls.forEach((l, i) => {
+      const t = Math.min(1, i / Math.max(1, (ls.length - 1) * .75)), e = 1 - (1 - t) ** 2;
+      l.style.color = `rgb(${a.map((v, k) => Math.round(v + (z[k] - v) * e)).join(',')})`;
+    });
+  }
+
   for (const h of $$('[data-escribe]')) {
     const letras = partir(h);
+    for (const el of h.querySelectorAll('[data-degradado]')) degradar(el);
     const paso = Math.min(24, 900 / letras.length);
     alVer(h, () => {
       letras.forEach((l, i) => {

@@ -698,7 +698,11 @@
    la copia, aunque esté recortado: la copia queda quieta, la ventana se desplaza por dentro hasta lo que queda detrás, y lo
    que está lejos de la barra se esconde (iPhone, 2026-12-17). Si aun así no se dibujara, se ve el vidrio de abajo. Con
    «reducir transparencia» se queda la barra esmerilada de siempre. */
+// EN PAUSA (usuario, 2026-12-17: «por ahorita déjalo solo con blur, pongamos en pausa lo del liquid glass en la landing»): la
+// barra queda con el vidrio esmerilado de siempre. Para volver a probarlo: VIDRIO_LIQUIDO = true
+const VIDRIO_LIQUIDO = false;
 (() => {
+  if (!VIDRIO_LIQUIDO) return;
   const barra = document.querySelector('.cabecera .envoltura');
   const principal = document.getElementById('inicio');
   if (!barra || !principal || !window.matchMedia) return;

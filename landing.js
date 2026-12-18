@@ -689,7 +689,7 @@
 /* ── La barra de arriba, de vidrio líquido (2026-12-17): la orilla dobla lo que pasa por detrás, IGUAL en Safari/iPhone y Chrome ──
    Safari no deja deformar lo que hay DETRÁS de un elemento (backdrop-filter con filtros SVG solo existe en Chrome), pero sí lo
    que va DENTRO (filter: url()). Por eso una capa fija, pegada justo debajo de la barra, lleva una COPIA de lo que pasa por
-   detrás (solo las secciones que en ese momento cruzan la barra), alineada con la de verdad, y a esa capa se le pone el filtro:
+   detrás (toda la página, hecha una vez y al día con lo que cambia), alineada con la de verdad, y a esa capa se le pone el filtro:
    la orilla casi nítida que dobla y el centro casi sin desenfoque (nada se oscurece: el menú se lee por la sombra fina de sus letras). La capa va al FINAL
    del body (así el código de la página nunca encuentra la copia antes que lo de verdad) y es inerte. Safari no mete en el
    filtro nada que vaya en una capa aparte de la tarjeta gráfica: en la copia los videos y los canvas van como imagen (los
@@ -731,9 +731,8 @@
   recorte.appendChild(lienzo);
   ventana.appendChild(recorte);
   capa.appendChild(ventana);
-  // debajo, el mismo vidrio casi sin desenfoque pero sin la orilla que dobla (backdrop-filter: lo mueve la tarjeta gráfica, sin
-  // retraso): es lo que se ve cuando se sube o se baja rápido, mientras la copia se esconde (usuario: «si le hago para arriba y
-  // abajo rápido se ve el delay»). Con el mismo desenfoque que el vidrio, el cambio casi no se nota («el blur se quita con delay»)
+  // debajo, el mismo vidrio casi sin desenfoque pero sin la orilla que dobla (backdrop-filter): el respaldo, por si Safari no
+  // dibujara la copia. Ya no se esconde la copia al deslizar rápido (usuario: «si scrolleo rápido no se dobla»)
   const base = document.createElement('div');
   base.className = 'vidrio-cabecera-base';
   base.setAttribute('aria-hidden', 'true');
@@ -796,14 +795,18 @@
     barra.classList.add('liquido');
   };
 
-  // ── la copia: solo las secciones que cruzan la barra ──
-  let medidas = [];
-  const medir = () => { medidas = [...principal.children].map((s) => { const r = s.getBoundingClientRect(); return [s, r.top + scrollY, r.bottom + scrollY]; }); };
-  const cruzan = () => {
-    const a = scrollY + caja.top - 40, b = scrollY + caja.bottom + 40;
-    return medidas.filter(([, t, f]) => f > a && t < b && f > t).map(([s]) => s);
+  // ── la copia: TODA la página, sección por sección (se hace una vez, en ratos libres) y al día con lo que cambia ──
+  // (antes se rehacía cada vez que cambiaban las secciones que cruzan la barra, y al deslizar rápido daba tirones)
+  const secciones = [...principal.children];
+  const copias = new Map();           // sección → { clon, piezas, fijos, pares, congeladas, arriba }
+  const gemelo = new WeakMap();       // cada elemento de verdad → el suyo en la copia
+  const repetidas = new WeakMap();    // cada elemento de la copia → las animaciones hechas con código que ya repite
+  let replicas = [];                  // [la de la copia, la de verdad]
+  let medidas = [], hechas = 0, x0 = 0, fy = 0, movio = 0, yAntes = -1;
+  const medirPagina = () => {
+    x0 = principal.getBoundingClientRect().left;
+    medidas = secciones.map((s) => { const r = s.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
   };
-  let copiadas = [], origen = 0, x0 = 0, pares = [], fijos = [];
   const comoImagen = (orig, clon, src) => {
     const cs = getComputedStyle(orig), img = document.createElement('img');
     img.alt = ''; img.className = clon.className;
@@ -824,158 +827,382 @@
       return c.toDataURL('image/jpeg', 0.72);
     } catch (e) { return video.poster || ''; }
   };
+  // el video en la copia: un cuadro entero de fondo y encima, a buena resolución, la franja que pasa por detrás de la barra,
+  // que se rehace con cada cuadro nuevo del video (usuario: «el video se ve frame por frame y eso se ve muy mal»)
+  const comoVideo = (orig, clon) => {
+    const cs = getComputedStyle(orig), caja = document.createElement('div');
+    for (const p of ['position', 'top', 'left', 'right', 'bottom', 'margin', 'display', 'opacity', 'z-index', 'border-radius', 'box-shadow'])
+      caja.style.setProperty(p, cs.getPropertyValue(p));
+    if (caja.style.display === 'inline') caja.style.display = 'block';
+    // sin nada posicionado (cada capa posicionada Safari la pasa entera por el filtro, y eso lo hace lento): la caja va en el flujo,
+    // el cuadro entero como imagen de fondo y la franja como imagen normal, corrida hacia abajo con su margen
+    if (cs.position === 'relative' && !parseFloat(cs.top) && !parseFloat(cs.left)) caja.style.position = 'static';
+    caja.style.width = orig.offsetWidth + 'px'; caja.style.height = orig.offsetHeight + 'px';
+    caja.style.overflow = 'hidden'; caja.style.backgroundColor = '#0a0a0a';
+    caja.style.backgroundSize = cs.objectFit === 'contain' ? 'contain' : cs.objectFit === 'fill' ? '100% 100%' : 'cover';
+    caja.style.backgroundPosition = cs.objectPosition; caja.style.backgroundRepeat = 'no-repeat';
+    const franja = document.createElement('img');
+    franja.alt = '';
+    franja.style.cssText = 'display:block; width:100%; height:0; margin:0';
+    const src = cuadro(orig, orig.offsetWidth * 0.75);
+    if (src) caja.style.backgroundImage = `url("${src}")`;
+    caja.append(franja);
+    clon.replaceWith(caja);
+    return { v: orig, caja, franja, fit: cs.objectFit, desde: 0, hasta: 0, t: -1, ocupado: false, vigila: false };
+  };
+  const estiloVideo = (p) => {
+    const cs = getComputedStyle(p.v), vis = p.caja.style.visibility;
+    for (const k of ['opacity', 'border-radius', 'box-shadow', 'z-index']) p.caja.style.setProperty(k, cs.getPropertyValue(k));
+    p.caja.style.display = cs.display === 'none' ? 'none' : (cs.display === 'inline' ? 'block' : cs.display);
+    p.caja.style.visibility = vis;
+  };
+  const ESCALA = Math.min(2, window.devicePixelRatio || 1), MARGEN_VIDEO = 50;
+  const lienzoVideo = document.createElement('canvas');
+  const necesita = (p, r) => {                         // la franja del video (en px de su caja) que hace falta ahora
+    const k = p.v.offsetHeight / (r.height || 1);
+    return [(caja.top - ORLA - r.top) * k, (caja.bottom + ORLA - r.top) * k];
+  };
+  const capturar = (p, r) => {
+    const v = p.v, bw = v.offsetWidth, bh = v.offsetHeight;
+    if (p.ocupado || !v.videoWidth || !bw || !bh) return;
+    const k = bh / (r.height || 1);
+    const y0 = Math.max(0, (caja.top - ORLA - MARGEN_VIDEO - r.top) * k), y1 = Math.min(bh, (caja.bottom + ORLA + MARGEN_VIDEO - r.top) * k);
+    if (y1 - y0 < 1) return;
+    const vw = v.videoWidth, vh = v.videoHeight;
+    let ex, ey;                                        // de px del video a px de la caja (object-fit)
+    if (p.fit === 'fill') { ex = bw / vw; ey = bh / vh; } else { ex = ey = p.fit === 'contain' ? Math.min(bw / vw, bh / vh) : Math.max(bw / vw, bh / vh); }
+    const ox = (bw - vw * ex) / 2, oy = (bh - vh * ey) / 2;
+    const sx0 = Math.max(0, -ox / ex), sx1 = Math.min(vw, (bw - ox) / ex), sy0 = Math.max(0, (y0 - oy) / ey), sy1 = Math.min(vh, (y1 - oy) / ey);
+    if (sx1 <= sx0 || sy1 <= sy0) return;
+    const c = lienzoVideo, g = c.getContext('2d');
+    c.width = Math.max(1, Math.round(bw * ESCALA)); c.height = Math.max(1, Math.round((y1 - y0) * ESCALA));
+    g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, c.width, c.height);
+    try {
+      g.drawImage(v, sx0, sy0, sx1 - sx0, sy1 - sy0, (sx0 * ex + ox) * ESCALA, (sy0 * ey + oy - y0) * ESCALA, (sx1 - sx0) * ex * ESCALA, (sy1 - sy0) * ey * ESCALA);
+    } catch (e) { return; }
+    const url = c.toDataURL('image/jpeg', 0.82), im = new Image();
+    p.ocupado = true; p.t = v.currentTime;
+    im.src = url;
+    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {   // se cambia ya lista: sin parpadeo
+      p.franja.src = url; p.franja.style.marginTop = y0 + 'px'; p.franja.style.height = (y1 - y0) + 'px';
+      p.desde = y0; p.hasta = y1; p.ocupado = false;
+    });
+  };
+  const cerca = (r) => r.bottom > caja.top - ORLA - 10 && r.top < caja.bottom + ORLA + 10 && r.height > 0;
+  const seguirVideo = (p) => {                         // con cada cuadro nuevo del video, mientras pasa por detrás
+    if (p.vigila) return;
+    p.vigila = true;
+    const otro = () => { if (p.v.requestVideoFrameCallback) p.v.requestVideoFrameCallback(tic); else requestAnimationFrame(tic); };
+    const tic = () => {
+      const r = p.v.getBoundingClientRect();
+      if (!p.caja.isConnected || !cerca(r) || document.hidden) { p.vigila = false; return; }
+      if (p.v.currentTime !== p.t) capturar(p, r);
+      otro();
+    };
+    otro();
+  };
+
   // lo 3D va plano (una capa 3D Safari no la mete en el filtro): la misma inclinación vista de frente, sin profundidad
   const plano = (t) => { const m = t.slice(9, -1).split(',').map(Number); return `matrix(${m[0]}, ${m[1]}, ${m[4]}, ${m[5]}, ${m[12]}, ${m[13]})`; };
-  // las animaciones que Safari pone en una capa aparte (movimiento, transparencia, filtros) no pueden ir en la copia: ahí se
-  // quedan como están en ese momento. Las demás (las líneas que se dibujan, los brillos) siguen andando, al mismo ritmo: las de
-  // CSS son las del clon; las que se hacen con código (los dibujos de «Qué trae») se repiten en el clon
+  // las animaciones que Safari pone en una capa aparte (movimiento, transparencia, filtros) no pueden ir en la copia: ahí van
+  // con su valor de cada momento (se repasan seguido mientras andan). Las demás (las líneas que se dibujan, los brillos)
+  // siguen andando en la copia, al mismo ritmo: las de CSS son las del clon; las que se hacen con código se repiten en el clon
   const MUEVEN = new Set(['transform', 'translate', 'rotate', 'scale', 'opacity', 'filter', 'backdropFilter', 'webkitBackdropFilter', 'webkitFilter']);
-  let animadas = [];
+  const QUITAR = new Set(['offset', 'easing', 'composite', 'computedOffset']);
   const esCSS = (x) => typeof CSSAnimation !== 'undefined' && x instanceof CSSAnimation;
-  const limpiar = (orig, clon, anims) => {
+  const animacionesDe = (e) => (e.getAnimations ? e.getAnimations() : []).filter((x) => !(typeof CSSTransition !== 'undefined' && x instanceof CSSTransition)
+    && !(x.effect && x.effect.pseudoElement));
+  const congelar = (o, c, props) => {
+    const cs = getComputedStyle(o);
+    for (const p of props) if (p in cs) c.style[p] = cs[p];
+    if (cs.transform.startsWith('matrix3d')) c.style.transform = plano(cs.transform);
+  };
+  // ¿algo adentro se coloca respecto de este? (un hijo absolute, o un ::before/::after absolute suyo o de un hijo normal:
+  // la luz del borde de las tarjetas). Si es así, tiene que seguir «relative» en la copia
+  const PSEUDO = ['::before', '::after'];
+  const colocaAdentro = (o) => {
+    const colocado = (e) => PSEUDO.some((ps) => /^(absolute|fixed)$/.test(getComputedStyle(e, ps).position));
+    if (colocado(o)) return true;
+    for (const h of o.querySelectorAll('*')) {
+      if (h.offsetParent !== o) continue;              // se coloca respecto de otro (o es de los de adentro de un posicionado)
+      const pos = getComputedStyle(h).position;
+      if (pos === 'absolute' || pos === 'fixed') return true;
+      if (pos === 'static' && colocado(h)) return true;
+    }
+    return false;
+  };
+  // las sombras grandes y difuminadas de afuera (la del teléfono es de 90 px) no van en la copia: sobre la página negra no se
+  // ven, y Safari las pinta enteras en cada cuadro (el teléfono de «La app» hacía cada cuadro 25 ms más lento). Las finas y las
+  // de adentro (bordes, brillos) se quedan
+  const partes = (v) => { const out = []; let d = 0, i0 = 0; for (let i = 0; i < v.length; i++) { const ch = v[i]; if (ch === '(') d++; else if (ch === ')') d--; else if (ch === ',' && !d) { out.push(v.slice(i0, i)); i0 = i + 1; } } out.push(v.slice(i0)); return out; };
+  const sinSombraGrande = (v) => {
+    if (!v || v === 'none') return null;
+    const quedan = partes(v).filter((x) => { const n = (x.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) || []).map(parseFloat); return /inset/.test(x) || (n[2] || 0) < 16; });
+    return quedan.length === partes(v).length ? null : (quedan.join(',') || 'none');
+  };
+  // lo que se le hace a cada elemento de la copia (también cada vez que lo de verdad cambia de clase o de estilo)
+  const ajustar = (o, c, cp) => {
+    const cs = getComputedStyle(o), a = animacionesDe(o);
+    if (a.length) {
+      const props = new Set(a.flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))).filter((p) => !QUITAR.has(p)));
+      if ([...props].some((p) => MUEVEN.has(p))) {
+        congelar(o, c, props);
+        if (!cp.congeladas.some((x) => x[0] === o)) cp.congeladas.push([o, c, props]);
+      } else {
+        if (a.some(esCSS)) c.setAttribute('data-vidrio-anima', '');
+        if (c.isConnected) sincronizar(o, c, a); else cp.porSincronizar.push([o, c, a]);
+      }
+    }
+    if (cs.transform.startsWith('matrix3d')) c.style.transform = plano(cs.transform);
+    const sombra = sinSombraGrande(cs.boxShadow);
+    if (sombra) c.style.boxShadow = sombra;
+    // lo «relative» que no se corre, no tiene capa propia (z-index) y no tiene nada colocado adentro, va normal en la copia:
+    // cada capa posicionada Safari la pasa ENTERA por el filtro (el inicio, que es relative, hacía cada cuadro 50 ms más lento)
+    if (cs.position === 'relative' && cs.zIndex === 'auto' && !parseFloat(cs.top) && !parseFloat(cs.left) && !parseFloat(cs.bottom) && !parseFloat(cs.right)
+      && !colocaAdentro(o)) c.style.position = 'static';
+    if (cs.position === 'sticky') {                    // lo «sticky» se acomoda luego a donde está de verdad
+      const f = cp.fijos.find((x) => x[0] === o);
+      c.style.position = 'relative'; c.style.top = f ? f[3] : '0px';
+      if (f) f[1] = c; else cp.fijos.push([o, c, 0, '0px']);
+    }
+    const pz = cp.piezaDe && cp.piezaDe.get(c);       // lo escondido por estar lejos, sigue escondido
+    if (pz) { pz[6] = c.style.visibility; if (pz[4] === 'hidden') c.style.visibility = 'hidden'; else pz[4] = pz[6]; }
+  };
+  const sincronizar = (o, c, a) => {
+    const propias = c.getAnimations ? c.getAnimations() : [];
+    let ya = repetidas.get(c);
+    if (!ya) repetidas.set(c, ya = new Set());
+    for (const x of a) {
+      if (x.currentTime === null) continue;
+      let y;
+      if (esCSS(x)) y = propias.find((z) => z.animationName === x.animationName);
+      else if (!ya.has(x)) { y = c.animate(x.effect.getKeyframes().map(({ computedOffset, ...k }) => k), x.effect.getTiming()); replicas.push([y, x]); ya.add(x); }
+      if (!y) continue;
+      y.currentTime = x.currentTime;
+      if (x.playState === 'paused') y.pause();
+    }
+  };
+  const limpiar = (orig, clon, cp) => {
     const oT = [orig, ...orig.querySelectorAll('*')], cT = [clon, ...clon.querySelectorAll('*')];
     for (let i = 0; i < oT.length; i++) {
-      const cs = getComputedStyle(oT[i]), a = anims.get(oT[i]);
-      if (a) {
-        const props = new Set(a.flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))));
-        if ([...props].some((p) => MUEVEN.has(p))) {
-          for (const p of props) if (p in cs && !['offset', 'easing', 'composite', 'computedOffset'].includes(p)) cT[i].style[p] = cs[p];
-        } else {
-          if (a.some(esCSS)) cT[i].setAttribute('data-vidrio-anima', '');
-          animadas.push([cT[i], a]);
-        }
+      gemelo.set(oT[i], cT[i]);
+      ajustar(oT[i], cT[i], cp);
+      if (oT[i].tagName === 'IMG' && cT[i].loading === 'lazy') {   // la foto de la copia, en cuanto la de verdad ya está
+        const c = cT[i];
+        if (oT[i].complete) c.loading = 'eager'; else oT[i].addEventListener('load', () => { c.loading = 'eager'; }, { once: true });
       }
-      const t = cT[i].style.transform || cs.transform;
-      if (t.startsWith('matrix3d')) cT[i].style.transform = plano(t);
-      // lo «sticky» se acomoda luego a donde está de verdad
-      if (cs.position === 'sticky') { cT[i].style.position = 'relative'; cT[i].style.top = '0px'; fijos.push([oT[i], cT[i], 0]); }
     }
-    orig.querySelectorAll('video').forEach((v, i) => {
-      const img = comoImagen(v, clon.querySelectorAll('video')[0], cuadro(v, v.offsetWidth * 0.75));
-      pares.push([v, img]);
+    orig.querySelectorAll('video').forEach((v) => {
+      const p = comoVideo(v, gemelo.get(v));
+      gemelo.set(v, p.caja); cp.pares.push(p);
     });
     orig.querySelectorAll('canvas').forEach((c) => {
       let src = ''; try { src = c.toDataURL(); } catch (e) { /* sin copia */ }
-      comoImagen(c, clon.querySelector('canvas'), src);
+      gemelo.set(c, comoImagen(c, gemelo.get(c), src));
     });
   };
-  const copiar = () => {
-    espera = 0;
-    if (!caja) return;
-    if (rapido) { pendiente = true; return; }          // escondida: se copia cuando se vuelva a ver
-    pendiente = false;
-    medir();
-    const secs = cruzan();
-    pares = []; fijos = []; animadas = [];
-    const anims = new Map();                          // cada elemento con sus animaciones CSS (una sola lectura)
-    for (const x of document.getAnimations()) {
-      const e = x.effect && x.effect.target;
-      if (!e || x.effect.pseudoElement || (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) || !principal.contains(e)) continue;
-      if (!anims.has(e)) anims.set(e, []);
-      anims.get(e).push(x);
+
+  // Safari pasa por el filtro TODO lo que va visible en la copia, aunque quede recortado: con mucho, no dibuja el vidrio (tope
+  // de área) o lo dibuja lento (con 600 px alrededor, cada cuadro tardaba mucho). Por eso en la copia solo se ve lo que está a
+  // menos de CERCA px de la barra, y se vuelve a mirar cada vez que la barra se corre MOVER px. Cada pieza lleva el alto de todo
+  // lo que tiene adentro: se esconde solo si todo eso queda lejos. Lo «sticky» y lo de adentro de un video no se miden.
+  // [elemento, arriba, abajo, índice del de afuera, visibilidad puesta, lejos, la suya]
+  const CERCA = 60, MOVER = 20;
+  let banda = null;
+  const medirSeccion = (cp) => {
+    const l0 = lienzo.getBoundingClientRect().top, t0 = recorte.getBoundingClientRect().top - recorte.scrollTop;
+    cp.arriba = cp.clon.getBoundingClientRect().top - t0;                 // dónde empieza la sección dentro del vidrio
+    for (const f of cp.fijos) f[2] = f[1].getBoundingClientRect().top - t0 - (parseFloat(f[1].style.top) || 0);
+    const fuera = [...cp.fijos.map((f) => f[1]), ...cp.pares.map((p) => p.caja)];
+    const els = [cp.clon, ...cp.clon.querySelectorAll('*')], indice = new Map(), ps = [];
+    // al volver a medir, «la suya» sale de la medida anterior (si no, lo escondido por lejos se tomaba como suyo y no volvía)
+    const antes = cp.piezaDe;
+    cp.piezaDe = new Map();
+    for (const e of els) {
+      const de = indice.has(e.parentElement) ? indice.get(e.parentElement) : -1;
+      if (de < 0 && e !== cp.clon) continue;           // adentro de algo que no se mide
+      if (fuera.some((x) => x !== e && x.contains(e))) continue;
+      const fijo = cp.fijos.some((f) => f[1] === e);
+      const r = (fijo ? e.parentElement : e).getBoundingClientRect(), vacia = !r.width && !r.height;   // el «sticky» va por todo lo que lo contiene
+      const previa = antes && antes.get(e);
+      const pz = [e, vacia ? Infinity : r.top - l0, vacia ? -Infinity : r.bottom - l0, de, e.style.visibility, false, previa ? previa[6] : e.style.visibility];
+      indice.set(e, ps.length); ps.push(pz); cp.piezaDe.set(e, pz);
     }
-    // las secciones van una tras otra, en su lugar normal (quietas): el fondo del vidrio se DESPLAZA por dentro hasta lo que
-    // queda detrás
-    const clones = secs.map((s) => { const c = s.cloneNode(true); limpiar(s, c, anims); return c; });
-    lienzo.style.width = principal.clientWidth + 'px';
-    recorte.style.transform = '';                    // sin la fracción de antes: así lo de abajo se mide bien
-    lienzo.replaceChildren(...clones);
-    copiadas = secs;
-    for (const [c, lista] of animadas) {             // la copia, en el mismo punto de cada animación que lo de verdad
-      const propias = c.getAnimations();
-      for (const x of lista) {
-        if (x.currentTime === null) continue;
-        const y = esCSS(x) ? propias.find((z) => z.animationName === x.animationName)
-          : c.animate(x.effect.getKeyframes().map(({ computedOffset, ...k }) => k), x.effect.getTiming());
-        if (!y) continue;
-        y.currentTime = x.currentTime;
-        if (x.playState === 'paused') y.pause();
-      }
+    for (let i = ps.length - 1; i > 0; i--) {          // de adentro hacia afuera: cada uno agranda al de afuera
+      const p = ps[i], q = ps[p[3]];
+      if (p[1] < q[1]) q[1] = p[1];
+      if (p[2] > q[2]) q[2] = p[2];
     }
-    piezas = []; banda = null;
-    if (clones.length) {
-      origen = clones[0].offsetTop;                  // dónde empieza la primera sección dentro del vidrio
-      x0 = principal.getBoundingClientRect().left;
-      const t0 = recorte.getBoundingClientRect().top - recorte.scrollTop;
-      for (const f of fijos) f[2] = f[1].getBoundingClientRect().top - t0;   // los «sticky», una sola medida
-      // Safari cuenta para el filtro TODO lo que va en la copia, aunque quede recortado, y pasado un tope de área (en el iPhone,
-      // a 3×, una sección larga como «La app») no dibuja el vidrio. Por eso en la copia solo se ve lo que está cerca de la barra
-      // (podar); lo escondido no cuenta. Lo «sticky» se mueve con la barra: nunca se esconde
-      const l0 = lienzo.getBoundingClientRect().top;
-      for (const e of lienzo.querySelectorAll('*')) {
-        if (fijos.some(([, c]) => c === e || c.contains(e))) continue;
-        const r = e.getBoundingClientRect();
-        piezas.push([e, r.top - l0, r.bottom - l0, getComputedStyle(e).visibility === 'visible', null]);
-      }
-    }
-    colocar();
+    cp.piezas = ps; banda = null;
   };
-  // lo que queda a más de CERCA px de la barra se esconde en la copia; se vuelve a mirar cada vez que el vidrio se corre MOVER px
-  let piezas = [], banda = null;
-  const CERCA = 600, MOVER = 250;
   const podar = (sy) => {
     if (banda !== null && Math.abs(sy - banda) < MOVER) return;
     banda = sy;
-    const a = sy - CERCA, b = sy + caja.height + CERCA;
-    for (const p of piezas) {
-      const lejos = p[2] < a || p[1] > b;
-      if (lejos === p[4]) continue;
-      p[4] = lejos;
-      p[0].style.visibility = lejos ? 'hidden' : p[3] ? 'visible' : '';   // «visible» explícito: si no, lo de adentro heredaría lo escondido
+    const a = sy + ORLA - CERCA, b = sy + ORLA + caja.height + CERCA;
+    for (const cp of copias.values()) {
+      const ps = cp.piezas;
+      if (!ps.length) continue;
+      for (let i = 0; i < ps.length; i++) {            // en orden: el de afuera antes que lo de adentro
+        const p = ps[i], padre = i ? ps[p[3]] : null;
+        p[5] = p[2] < a || p[1] > b;
+        const quiero = p[5] && !(padre && padre[5]) ? 'hidden' : p[6];
+        if (p[4] !== quiero) { p[4] = quiero; p[0].style.visibility = quiero; }
+        if (!i && p[5]) break;                         // la sección entera queda lejos: lo de adentro se esconde con ella
+      }
     }
   };
-  let espera = 0, paso = 0;
-  const pedirCopia = () => { if (!espera) espera = setTimeout(copiar, 120); };
+
+  const clonarSeccion = (s) => {
+    const cp = { clon: s.cloneNode(true), piezas: [], fijos: [], pares: [], congeladas: [], porSincronizar: [], arriba: 0 };
+    const vieja = copias.get(s);
+    if (vieja) for (const f of vieja.fijos) cp.fijos.push([f[0], null, 0, f[3]]);   // el «sticky» sigue donde iba
+    limpiar(s, cp.clon, cp);
+    cp.fijos = cp.fijos.filter((f) => f[1]);
+    recorte.style.transform = '';                      // sin la fracción, para medir bien
+    if (vieja) vieja.clon.replaceWith(cp.clon); else lienzo.appendChild(cp.clon);
+    copias.set(s, cp);
+    for (const [o, c, a] of cp.porSincronizar) sincronizar(o, c, a);
+    cp.porSincronizar = [];
+    medirSeccion(cp);
+  };
+  // la primera vez: una sección por vez, en orden (así la página no se traba al abrir); si la barra llega antes, ya
+  const hastaSeccion = (k) => { while (hechas <= Math.min(k, secciones.length - 1)) clonarSeccion(secciones[hechas++]); };
+  const seguirCopiando = () => { if (hechas < secciones.length) { hastaSeccion(hechas); setTimeout(seguirCopiando, 30); } else medirTodo(); };
+
+  // ── al día: lo que cambia de clase o de estilo se pasa a su copia; lo que cambia de contenido rehace esa sección ──
+  const sucias = new Set();
+  let esperaSucias = 0;
+  const seccionDe = (e) => { while (e && e.parentElement !== principal) e = e.parentElement; return e; };
+  const rehacer = () => {
+    esperaSucias = 0;
+    if (performance.now() - movio < 180) { esperaSucias = setTimeout(rehacer, 120); return; }   // mientras se desliza, no
+    for (const s of sucias) if (copias.has(s)) clonarSeccion(s);
+    sucias.clear();
+    banda = null; colocar();
+  };
+  const ensuciar = (s) => { if (!s || !copias.has(s)) return; sucias.add(s); if (!esperaSucias) esperaSucias = setTimeout(rehacer, 150); };
+  new MutationObserver((cambios) => {
+    for (const m of cambios) {
+      const e = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      const s = seccionDe(e), cp = s && copias.get(s);
+      if (!cp || sucias.has(s)) continue;
+      if (m.type === 'attributes') {
+        const c = gemelo.get(e);
+        if (!c || !c.isConnected) { ensuciar(s); continue; }
+        if (e.tagName === 'VIDEO') { const p = cp.pares.find((x) => x.v === e); if (p) { p.t = -1; estiloVideo(p); } continue; }
+        if (e.tagName === 'CANVAS') continue;
+        const n = m.attributeName;
+        if (e.hasAttribute(n)) c.setAttribute(n, e.getAttribute(n)); else c.removeAttribute(n);
+        if (n === 'class') c.removeAttribute('data-vidrio-anima');
+        ajustar(e, c, cp);
+        if (n === 'class') for (const h of e.querySelectorAll('*')) { const ch = gemelo.get(h); if (ch && ch.isConnected && h.tagName !== 'VIDEO' && h.tagName !== 'CANVAS') ajustar(h, ch, cp); }
+        if (n === 'class') for (const p of cp.pares) if (e.contains(p.v)) estiloVideo(p);
+        e.querySelectorAll('canvas').forEach((k) => {   // un lienzo que se terminó de pintar (avisos): su imagen otra vez
+          const ci = gemelo.get(k); if (!ci || !ci.isConnected) return;
+          try { ci.src = k.toDataURL(); } catch (x) { /* sin copia */ }
+        });
+      } else if (m.type === 'characterData') {
+        const c = gemelo.get(e), i = e ? [...e.childNodes].indexOf(m.target) : -1;
+        if (c && i >= 0 && c.childNodes[i] && c.childNodes[i].nodeType === 3) c.childNodes[i].data = m.target.data; else ensuciar(s);
+      } else ensuciar(s);
+    }
+  }).observe(principal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'src', 'open'] });
+
+  // seguido (10 veces por segundo): las animaciones que Safari no deja en la copia, con su valor de ahora (solo cerca de la
+  // barra); y cada medio segundo, las animaciones nuevas hechas con código, y las que lo de verdad canceló
+  let vuelta = 0;
+  setInterval(() => {
+    if (!caja || document.hidden) return;
+    const k = seccionEn(scrollY + caja.top);
+    for (const s of secciones.slice(Math.max(0, k - 1), k + 2)) {
+      const cp = copias.get(s);
+      if (!cp) continue;
+      for (const p of cp.pares) estiloVideo(p);       // si aparece con un fundido, la copia también
+      cp.congeladas = cp.congeladas.filter(([o, c, props]) => {
+        congelar(o, c, props);
+        const pz = cp.piezaDe && cp.piezaDe.get(c); if (pz && pz[4] === 'hidden') c.style.visibility = 'hidden';
+        return animacionesDe(o).some((x) => x.playState === 'running');
+      });
+    }
+    if (++vuelta % 5) return;
+    for (const x of document.getAnimations()) {
+      const e = x.effect && x.effect.target;
+      if (!e || esCSS(x) || x.effect.pseudoElement || (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition)) continue;
+      const s = seccionDe(e), cp = s && copias.get(s), c = gemelo.get(e);
+      if (!cp || !c || !c.isConnected || (repetidas.get(c) && repetidas.get(c).has(x)) || cp.congeladas.some((z) => z[0] === e)) continue;
+      ajustar(e, c, cp);
+    }
+    replicas = replicas.filter(([y, x]) => {           // lo de verdad la canceló o la copia ya no está: fuera
+      if (x.playState === 'idle' || !y.effect || !y.effect.target || !y.effect.target.isConnected) { y.cancel(); return false; }
+      return y.playState !== 'finished' || x.playState !== 'finished';
+    });
+  }, 100);
+
+  // se mide todo otra vez cuando la página cambia de alto (fotos, letras); si una copia no quedó del alto de su sección, se rehace
+  let esperaMedida = 0;
+  const medirTodo = () => {
+    esperaMedida = 0;
+    if (performance.now() - movio < 180) { esperaMedida = setTimeout(medirTodo, 150); return; }
+    medirPagina();
+    secciones.forEach((s, i) => {
+      const cp = copias.get(s);
+      if (!cp) return;
+      if (Math.abs(cp.clon.offsetHeight - s.offsetHeight) > 1) ensuciar(s);
+      medirSeccion(cp);
+    });
+    colocar();
+  };
+  const pedirMedida = () => { if (!esperaMedida) esperaMedida = setTimeout(medirTodo, 200); };
+
+  const seccionEn = (y) => {                           // la sección que está en esa altura de la página
+    let k = 0;
+    while (k + 1 < medidas.length && medidas[k + 1][0] <= y) k++;
+    return k;
+  };
+  let paso = 0;
   const colocar = () => {
     paso = 0;
-    if (!caja) return;
-    const ahora = cruzan();
-    if (ahora.length !== copiadas.length || ahora.some((s, i) => s !== copiadas[i])) { copiar(); return; }
-    if (!copiadas.length) return;
-    const arriba = medidas.find(([s]) => s === copiadas[0]);
-    const reales = fijos.map(([o]) => o.getBoundingClientRect().top);   // primero se lee todo, después se escribe
-    const sy = origen + caja.top - (arriba[1] - scrollY);              // la ventanita, hasta lo que queda detrás
-    podar(sy);
+    if (!caja || !medidas.length) return;
+    if (scrollY !== yAntes) { yAntes = scrollY; movio = performance.now(); }
+    const yb = scrollY + caja.top, k = seccionEn(yb);
+    hastaSeccion(k + 1);
+    const cp = copias.get(secciones[k]);
+    if (!cp) return;
+    // primero se lee todo, después se escribe
+    const fijos = [], videos = [];
+    for (const s of secciones.slice(Math.max(0, k - 1), k + 2)) {
+      const c = copias.get(s);
+      if (!c) continue;
+      for (const f of c.fijos) fijos.push([f, f[0].getBoundingClientRect().top]);
+      for (const p of c.pares) videos.push([p, p.v.getBoundingClientRect()]);
+    }
+    const sy = cp.arriba + (yb - medidas[k][0]);      // la ventanita, hasta lo que queda detrás (desde la sección de la barra)
+    podar(sy - ORLA);
     const ey = sy - ORLA, ex = caja.left - x0;
     recorte.scrollTop = ey; recorte.scrollLeft = ex;
     // Safari desplaza solo de a píxel entero: lo que falta (la fracción) lo corre el recorte, si no queda 1 px fuera de lugar.
     // En el recorte y no en la copia: con un transform la copia sería una capa propia, y Safari la contaría entera para el filtro
-    const fy = recorte.scrollTop - ey, fx = recorte.scrollLeft - ex;
+    fy = recorte.scrollTop - ey;
+    const fx = recorte.scrollLeft - ex;
     recorte.style.transform = fy || fx ? `translate(${fx}px, ${fy}px)` : '';
-    fijos.forEach(([, c, rel], i) => { c.style.top = (reales[i] - (caja.top + rel - sy)) + 'px'; });  // el teléfono de «La app», donde está de verdad
+    for (const [f, real] of fijos) { f[3] = (real - (caja.top + f[2] - sy)) + 'px'; f[1].style.top = f[3]; }  // el teléfono de «La app», donde está de verdad
+    for (const [p, r] of videos) {                     // el video que pasa por detrás: su franja, al día
+      if (!cerca(r)) continue;
+      const [a, b] = necesita(p, r);
+      if (p.v.currentTime !== p.t || a < p.desde || b > p.hasta) capturar(p, r);
+      seguirVideo(p);
+    }
   };
   const pedirColocar = () => { if (!paso) paso = requestAnimationFrame(colocar); };
-  // los videos que pasan por detrás se refrescan (unas 7 veces por segundo, solo mientras están ahí y corriendo)
-  setInterval(() => {
-    for (const [v, img] of pares) {
-      if (!img.isConnected || (v.paused && img.src.startsWith('data:'))) continue;   // en pausa: solo si aún no tenía su cuadro
-      const r = v.getBoundingClientRect();
-      if (r.bottom < caja.top - 20 || r.top > caja.bottom + 20) continue;
-      img.src = cuadro(v, v.offsetWidth * 0.75);
-    }
-  }, 140);
-
-  new MutationObserver((cambios) => {
-    if (cambios.some((c) => { const e = c.target.nodeType === 1 ? c.target : c.target.parentElement; return e && copiadas.some((s) => s.contains(e)); })) pedirCopia();
-  }).observe(principal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'src', 'open'] });
-  let rapido = false, pendiente = false, yAnt = scrollY, tAnt = performance.now(), vuelta = 0;
-  const RAPIDO = 0.6;                                  // px por milisegundo (600 px/s): así en el scroll normal nunca se ve la copia atrasada
-  addEventListener('scroll', () => {
-    const t = performance.now(), v = Math.abs(scrollY - yAnt) / Math.max(1, t - tAnt);
-    yAnt = scrollY; tAnt = t;
-    if (v > RAPIDO && !rapido) { rapido = true; capa.classList.add('rapido'); }
-    if (rapido) {
-      clearTimeout(vuelta);
-      vuelta = setTimeout(() => {                       // ya va despacio (o se detuvo): se pone al día y vuelve con un fundido suave
-        rapido = false;
-        if (pendiente) copiar(); else colocar();
-        requestAnimationFrame(() => capa.classList.remove('rapido'));
-      }, 90);
-    }
-    pedirColocar();                                     // también mientras se desvanece: así nunca se ve una imagen congelada
-  }, { passive: true });
-  addEventListener('resize', () => { armar(); pedirCopia(); });
-  if ('ResizeObserver' in window) new ResizeObserver(() => pedirCopia()).observe(principal);   // la página cambió de alto (fotos, letras)
-  const listo = () => { armar(); copiar(); };
+  addEventListener('scroll', pedirColocar, { passive: true });
+  addEventListener('resize', () => { armar(); medirPagina(); lienzo.style.width = principal.clientWidth + 'px'; pedirMedida(); pedirColocar(); });
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(pedirMedida); ro.observe(principal); ro.observe(lienzo); }
+  const listo = () => {
+    armar(); medirPagina();
+    lienzo.style.width = principal.clientWidth + 'px';
+    hastaSeccion(seccionEn(scrollY + caja.top) + 1);
+    colocar();
+    setTimeout(seguirCopiando, 60);
+  };
   if (document.readyState === 'complete') listo(); else addEventListener('load', listo, { once: true });
 })();

@@ -65,11 +65,8 @@ a { color: inherit; }
     0 16px 40px rgba(0, 0, 0, .5); transition: background .4s; }
 /* vidrio líquido de la barra (landing.js): una capa fija pegada debajo lleva la copia de lo que pasa por detrás con el filtro que
    dobla la orilla (igual en Safari/iPhone y Chrome). Con eso la barra ya no desenfoca ella misma y su tinte es parejo y leve */
-.vidrio-cabecera { position: fixed; z-index: 49; overflow: hidden; border-radius: var(--pildora); pointer-events: none;   /* sin fondo: si el vidrio no se dibujara, se ve el de abajo */
-  transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
-/* al subir o bajar rápido, la copia se desvanece y queda el vidrio de abajo (el mismo desenfoque casi nulo, sin la orilla que
-   dobla; va pegado a la página, sin retraso); al ir despacio vuelve con un fundido corto */
-.vidrio-cabecera.rapido { opacity: 0; transition-duration: .1s; }
+.vidrio-cabecera { position: fixed; z-index: 49; overflow: hidden; border-radius: var(--pildora); pointer-events: none; }   /* sin fondo: si el vidrio no se dibujara, se ve el de abajo */
+/* (2026-12-17) ya no se esconde al deslizar rápido: el usuario quiere que doble siempre; ahora cada cuadro es liviano */
 .vidrio-cabecera-base { position: fixed; z-index: 48; border-radius: var(--pildora); pointer-events: none;
   -webkit-backdrop-filter: blur(1.6px) saturate(1.5); backdrop-filter: blur(1.6px) saturate(1.5); }
 .vidrio-ventana { position: absolute; inset: -40px; overflow: hidden; background: var(--fondo); }   /* la orla: landing.js (ORLA) */
@@ -84,6 +81,7 @@ a { color: inherit; }
 /* las animaciones, apagadas; menos las que landing.js deja andar (líneas que se dibujan, brillos: no van en una capa aparte) */
 .vidrio-copia, .vidrio-copia *:not([data-vidrio-anima]), .vidrio-copia *::before, .vidrio-copia *::after { animation: none !important; }
 .vidrio-copia .luz-video { display: none !important; }
+.vidrio-copia .pantalla-video::before { display: none; }   /* la pantalla apagada: en la copia la pone la caja del video */
 .cabecera .envoltura.liquido { -webkit-backdrop-filter: none; backdrop-filter: none;
   background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .06)), rgba(12, 12, 12, .16); }
 /* sin franja oscura detrás del menú (usuario: «no se tiene que notar»): las letras llevan una sombra fina pegada, como en el iPhone */

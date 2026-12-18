@@ -29,8 +29,9 @@
   --rebote: cubic-bezier(.34, 1.56, .64, 1);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--letra); font-size: var(--t-16); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+/* la página nunca se mueve de lado (usuario, 2026-12-17): «clip» y no «hidden», que en el body rompería lo que se queda fijo al bajar */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; overflow-x: clip; background: var(--fondo); color: var(--tinta); font-family: var(--letra); font-size: var(--t-16); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 .envoltura { width: min(var(--ancho), 100% - 2 * var(--e-4)); margin-inline: auto; }
@@ -340,6 +341,7 @@ section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero B
 .recorrido-fijo::before, .momento::before { content: ""; position: absolute; z-index: 0; left: 50%; pointer-events: none; aspect-ratio: 1;
   background: url("capturas/luz-telefono.webp?v=2") center / contain no-repeat; mix-blend-mode: screen; }
 .recorrido-fijo .telefono, .momento .telefono { z-index: 1; }
+#la-app { overflow-x: clip; }   /* el brillo es más ancho que el celular: se corta en la orilla de la pantalla (si no, la página se movía de lado) */
 .recorrido-fijo::before { top: 50%; width: min(820px, 150%); translate: -50% -50%; }
 .momento { position: relative; --tw: min(280px, 72vw); }
 .momento::before { bottom: calc(var(--tw) * 878 / 419 / 2); width: calc(var(--tw) * 2.3); translate: -50% 50%; }

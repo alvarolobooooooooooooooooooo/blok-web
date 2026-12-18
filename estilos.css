@@ -77,7 +77,7 @@ a { color: inherit; }
    filtro todo lo que va en la copia aunque esté recortado (pasado un tope de área no lo dibuja); además en la copia no giraría */
 .vidrio-copia, .vidrio-copia *, .vidrio-copia *::before, .vidrio-copia *::after { transition: none !important;
   will-change: auto !important; transform-style: flat !important; perspective: none !important; -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important; filter: none !important; mix-blend-mode: normal !important; }
+  backdrop-filter: none !important; filter: none !important; mix-blend-mode: normal !important; -webkit-backface-visibility: visible !important; backface-visibility: visible !important; }
 /* las animaciones, apagadas; menos las que landing.js deja andar (líneas que se dibujan, brillos: no van en una capa aparte) */
 .vidrio-copia, .vidrio-copia *:not([data-vidrio-anima]), .vidrio-copia *::before, .vidrio-copia *::after { animation: none !important; }
 .vidrio-copia .luz-video { display: none !important; }

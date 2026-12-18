@@ -954,6 +954,14 @@
       }
     }
     if (cs.transform.startsWith('matrix3d')) c.style.transform = plano(cs.transform);
+    // también lo 3D hecho con translate/rotate/scale sueltos (el botón «Toca para escuchar» lleva translate: 0 0 22px): con uno
+    // solo en la copia, Safari deja el vidrio vacío (se veía transparente, sin doblar)
+    const tr = (cs.translate || 'none').split(' ');
+    if (tr.length > 2) c.style.translate = tr.slice(0, 2).join(' ');
+    const ro = cs.rotate || 'none';
+    if (ro !== 'none' && !/^(z |[-\d.]+(deg|rad|turn|grad)$)/.test(ro) && !/^0 0 1 /.test(ro)) c.style.rotate = 'none';
+    const sc = (cs.scale || 'none').split(' ');
+    if (sc.length > 2) c.style.scale = sc.slice(0, 2).join(' ');
     const sombra = sinSombraGrande(cs.boxShadow);
     if (sombra) c.style.boxShadow = sombra;
     // lo «relative» que no se corre, no tiene capa propia (z-index) y no tiene nada colocado adentro, va normal en la copia:

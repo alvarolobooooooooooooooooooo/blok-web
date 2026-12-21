@@ -10,8 +10,10 @@
   Las cámaras BloK son modelos sencillos hechos aquí (cuerpo blanco, cara negra, antenas), sin marca.
   Los que llegan (2026-12-21) son de Quaternius, licencia CC0 (dominio público, sacados de poly.pizza):
     modelos/hilux.glb   — Toyota Hilux (Meshy, del usuario, 2026-12-21): entra a la cochera. Reducida en Blender de 1.18 M a
-                          30 mil triángulos, con la oclusión (sombras de contacto) horneada en el color; viene en una sola
-                          pieza (las ruedas no giran). En su archivo el frente mira a −x y mide 1.904 de largo.
+                          30 mil triángulos, con la oclusión (sombras de contacto) horneada en el color. Las llantas son
+                          las originales: solo el rin (radio 0.092, centro medido en una vista lateral: z −0.216) se
+                          separó en Blender (Rueda_DI/DD/TI/TD, origen en su eje) y gira; el hule negro (radio 0.15) se queda. En su archivo el
+                          frente mira a −x, mide 1.904 de largo y las llantas giran sobre z.
     modelos/persona.glb — «Man» (poly.pizza/m/HMnuH5geEG), con sus animaciones de caminar y de pie: es Carlos
                           (sube las gradas hasta la puerta) y, con ropa oscura, el extraño que llega de noche.
 
@@ -384,21 +386,27 @@ function iniciar() {
   }
 
   function cargarActores() {
-    cargador.load('modelos/hilux.glb?v=1', (gltf) => {
+    cargador.load('modelos/hilux.glb?v=6', (gltf) => {
       const modelo = gltf.scene;
       const escala = 0.5 / 1.904; // 5 m de largo
       modelo.scale.setScalar(escala);
       modelo.rotation.y = Math.PI / 2; // el frente (−x en el archivo) hacia +z, como los demás
       const caja = new THREE.Box3().setFromObject(modelo);
       modelo.position.y = -caja.min.y; // las llantas en el piso
-      modelo.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+      const ruedas = [];
+      modelo.traverse((o) => {
+        if (o.isMesh) o.castShadow = false;
+        // (aro + hule son dos materiales: el nodo Rueda_* es un grupo con dos mallas; gira el grupo)
+        if (/^Rueda/.test(o.name) && !/^Rueda/.test(o.parent?.name || '')) ruedas.push(o);
+      });
       const grupo = new THREE.Group();
       grupo.add(modelo);
       const sombra = manchaSombra(0.3, 0.62, 0.95);
       escena.add(grupo, sombra);
       const mats = materialesPropios(modelo);
       mats.forEach((m) => { m.envMapIntensity = 1.3; }); // pintura blanca: que agarre algo del cielo
-      actores.carro = { grupo, sombra, mats, antes: null, cabeza: 0.23 };
+      // giran sobre su eje (z del archivo): hacia adelante (−x) es +z
+      actores.carro = { grupo, sombra, mats, antes: null, cabeza: 0.23, ruedas, radio: 0.15 * escala, eje: 'z' };
       pedir();
     });
     cargador.load('modelos/persona.glb?v=1', (gltf) => {
@@ -446,10 +454,11 @@ function iniciar() {
       const dif = Math.atan2(Math.sin(rumbo - a.grupo.rotation.y), Math.cos(rumbo - a.grupo.rotation.y));
       a.grupo.rotation.y += a.antes ? dif * Math.min(1, dt * 6) : dif;
       a.sombra.rotation.z = a.grupo.rotation.y;
-      // lo que avanzó en este cuadro
+      // lo que avanzó en este cuadro (y para las llantas, con signo: hacia atrás si se sube el scroll)
       const avanzo = a.antes ? Math.hypot(pos.x - a.antes.x, pos.z - a.antes.z) : 0;
+      const haciaDelante = a.antes ? (pos.x - a.antes.x) * Math.sin(a.grupo.rotation.y) + (pos.z - a.antes.z) * Math.cos(a.grupo.rotation.y) : 0;
       a.antes = pos;
-      if (a.ruedas) a.ruedas.forEach((r) => { r.rotation.x += avanzo / a.radio; });
+      if (a.ruedas) a.ruedas.forEach((r) => { r.rotation[a.eje] += haciaDelante / a.radio; });
       if (a.mezcla) {
         // camina mientras avanza (al ritmo de lo que avanza), si no, se queda de pie
         const vel = dt > 0 ? avanzo / dt : 0;

@@ -685,9 +685,12 @@ section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero B
 /* la del extraño: un punto rojo en el ícono y un halo que late, nada más */
 .casa3d-chip--rojo .noti-icono::after { content: ""; position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%;
   background: #ff3b30; box-shadow: 0 0 0 2px rgba(28, 28, 30, .9), 0 0 10px rgba(255, 59, 48, .8); }
-.casa3d-chip--rojo { animation: casa3d-alerta 1.2s ease-in-out infinite; }
-@keyframes casa3d-alerta { 50% { box-shadow: inset 0 0 0 1px rgba(255, 120, 110, .35), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .65), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .22),
-  0 14px 40px rgba(0, 0, 0, .45), 0 0 36px rgba(255, 59, 48, .45); } }
+/* el pulso rojo: un halo aparte que solo cambia de opacidad (lo mueve la tarjeta gráfica; animar la sombra del vidrio
+   repintaba el desenfoque en cada cuadro y en el iPhone bajaba la calidad al llegar el extraño) */
+.casa3d-chip--rojo::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 110, .35), 0 0 36px rgba(255, 59, 48, .45); opacity: 0; will-change: opacity;
+  animation: casa3d-alerta 1.2s ease-in-out infinite; }
+@keyframes casa3d-alerta { 50% { opacity: 1; } }
 
 /* puntos de avance (a la derecha) */
 .casa3d.con-3d .casa3d-puntos { display: flex; flex-direction: column; gap: 10px; position: absolute; right: var(--e-6); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; pointer-events: auto; }
@@ -703,10 +706,11 @@ section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero B
   .casa3d.con-3d .casa3d-baja { display: none; }
   .casa3d.con-3d .casa3d-paso--final { padding: var(--e-6); border-radius: var(--c-24); background: rgba(10, 10, 10, .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .casa3d.con-3d .casa3d-paso h3 { font-size: var(--t-24); }
-  .casa3d-chip { width: 268px; gap: 9px; padding: 9px 12px 9px 9px; border-radius: 20px; }
+  .casa3d-chip { width: 268px; gap: 9px; padding: 9px 12px 9px 9px; border-radius: 20px;
+    -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); } /* a 3× un desenfoque grande cuesta mucho y se recalcula cada cuadro */
   .noti-icono { width: 32px; height: 32px; border-radius: 8px; }
   .noti-icono .ic { width: 19px; height: 19px; }
   .noti-titulo { font-size: 13.5px; } .noti-hora { font-size: 12px; } .noti-texto { font-size: 12.5px; }
   .casa3d.con-3d .casa3d-puntos { right: 10px; top: 96px; transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .casa3d-chip--rojo, .casa3d-baja .ic { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .casa3d-chip--rojo::before, .casa3d-baja .ic { animation: none; } }

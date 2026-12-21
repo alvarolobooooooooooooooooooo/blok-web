@@ -618,6 +618,9 @@ function iniciar() {
   let escalon = 0;
   let cada = 1000 / 61; // no dibuja más seguido que esto (60 por segundo; 30 en el último escalón)
   const recientes = [];
+  let bueno = 0; // segundos seguidos yendo bien (para recuperar la calidad)
+  let subidas = 0;
+  const hechos = []; // qué se bajó en cada escalón, para deshacerlo en orden
   function regular(ms, dt) {
     if (ms > 120) return; // un tirón suelto (cambio de pestaña, carga): no cuenta
     // mientras carga (sombras, texturas a la tarjeta, la camioneta y la gente) todo aparato se traba: no se juzga hasta 4 s después
@@ -626,17 +629,32 @@ function iniciar() {
     if (recientes.length > 60) recientes.shift();
     promedio += (ms - promedio) * 0.05;
     lento = promedio > 1000 / 45 ? lento + dt : 0;
+    // si bajó por un tropiezo (la carga de alguien, un cambio de luz) y ya va parejo 6 s, vuelve a subir un escalón
+    // (máximo 3 veces: si vuelve a fallar, se queda abajo y no anda subiendo y bajando)
+    bueno = promedio < 1000 / 55 ? bueno + dt : 0;
+    if (escalon > 0 && bueno > 6 && subidas < 3) {
+      bueno = 0;
+      subidas++;
+      const hecho = hechos.pop();
+      escalon--;
+      seccion.dataset.escalon = escalon;
+      if (hecho === 'pr') { escalaPR /= 0.75; medir(true); }
+      else if (hecho === 'espejo') espejo.visible = true;
+      else if (hecho === '30') cada = 1000 / 61;
+      return;
+    }
     if (lento < 1.5 || escalon >= 4) return;
     lento = 0;
+    bueno = 0;
     promedio = 16.7;
     // 30 cuadros parejos = el teléfono está en bajo consumo (iOS lo topa así): se dibuja a 30 sin perder nitidez
     const a30 = recientes.filter((v) => v > 29 && v < 38).length;
     if (recientes.length >= 40 && a30 / recientes.length > 0.8) { cada = 1000 / 31; return; }
     escalon++;
     seccion.dataset.escalon = escalon;
-    if (escalon <= 2) { escalaPR *= 0.75; medir(true); } // menos resolución (no baja de 0.75×)
-    else if (escalon === 3 && espejo.visible) espejo.visible = false; // sin reflejo
-    else cada = 1000 / 31; // a 30 cuadros, parejo
+    if (escalon <= 2) { escalaPR *= 0.75; medir(true); hechos.push('pr'); } // menos resolución
+    else if (escalon === 3 && espejo.visible) { espejo.visible = false; hechos.push('espejo'); } // sin reflejo
+    else { cada = 1000 / 31; hechos.push('30'); } // a 30 cuadros, parejo
   }
 
   /* ── Bucle (solo mientras la sección está a la vista) ── */

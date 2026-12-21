@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=36">
+<link rel="stylesheet" href="estilos.css?v=37">
 <link rel="preload" href="modelos/casa.glb?v=1" as="fetch" crossorigin media="(min-width: 980px) and (pointer: fine)">
 <link rel="preload" href="modelos/casa-movil.glb?v=1" as="fetch" crossorigin media="(max-width: 979.98px), (pointer: coarse)">
 <script>document.documentElement.classList.add('js')</script>
@@ -65,6 +65,8 @@
   <!-- ══ HÉROE: TU CASA EN 3D (casa3d.js, 2026-12-21: «que sea lo primero en la página, como el banner»): al bajar, la cámara vuela a cada cámara BloK — cochera, entrada y la esquina alta de noche —
        y termina con las tres. Modelo: la casa de Meshy reducida en Blender (modelos/casa.glb, 2.7 MB). Sin WebGL queda la lista de pasos ══ -->
   <section class="casa3d" id="tu-casa" aria-labelledby="titular">
+    <script>/* la sección nace ya en 3D (antes salía la lista de pasos mientras bajaba el código); si el 3D no arranca en 20 s, vuelve a la lista */
+      (function (s) { try { var c = document.createElement('canvas'); if (window.WebGL2RenderingContext && c.getContext('webgl2')) { s.classList.add('con-3d'); setTimeout(function () { if (!s.dataset.nivel) s.classList.remove('con-3d'); }, 20000); } } catch (e) {} })(document.currentScript.parentNode);</script>
     <div class="casa3d-pista">
       <div class="casa3d-fijo">
         <canvas class="casa3d-lienzo" aria-hidden="true"></canvas>
@@ -486,6 +488,6 @@
 <script src="vendor/qrcode.min.js" defer></script>
 <script src="landing.js?v=26" defer></script>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
-<script type="module" src="casa3d.js?v=14"></script>
+<script type="module" src="casa3d.js?v=15"></script>
 </body>
 </html>

@@ -94,18 +94,24 @@ function iniciar() {
   const nucleos = navigator.hardwareConcurrency || 4;
   const memoria = navigator.deviceMemory || 4; // (Safari no lo dice: se toma como 4)
   let nivel = ligero ? 1 : 2;
-  if (nucleos <= 4 || memoria <= 3) nivel = Math.min(nivel, ligero ? 0 : 1);
+  let gpu = '';
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
     const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
-    const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl && gl.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch (e) { /* sin datos */ }
+  // iPhone/iPad/Mac: Safari dice menos núcleos de los que hay (y nunca la memoria), así que ahí no se usan para bajar el nivel
+  const apple = /Apple/i.test(gpu) || /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  if (!apple && (nucleos <= 4 || memoria <= 3)) nivel = Math.min(nivel, ligero ? 0 : 1);
+  {
     // tarjetas gráficas de teléfonos viejos o baratos, y el dibujo por software (sin tarjeta)
     if (/Mali-(4|T[67])|Mali-G(31|51|52|57|68)|Adreno \(TM\) [1-5]\d\d|Adreno \(TM\) 6[01]\d|PowerVR|SwiftShader|llvmpipe|Software/i.test(gpu)) nivel = 0;
-    gl && gl.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch (e) { /* sin datos: se queda el nivel de arriba */ }
+  }
   seccion.classList.toggle('casa3d--sencillo', nivel === 0);
   seccion.dataset.nivel = nivel; // (para revisar en el inspector)
-  const TOPE_PR = [1, 1.5, 1.5][nivel];
+  const TOPE_PR = [1, apple && ligero ? 2 : 1.5, 1.5][nivel];
+  const PISO_PR = nivel > 0 ? 1 : 0.75; // más abajo se ve en cuadritos
   let escalaPR = 1; // la baja el regulador si no da
 
   /* ── Render ── */
@@ -462,8 +468,9 @@ function iniciar() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/draco/');
   const cargador = new GLTFLoader().setDRACOLoader(draco);
   let casa = null;
+  let cajaCasa = null;
   let matsCasa = [];
-  function cargarCasa() {
+  function cargarCasa(intento = 0) {
     cargador.load(
       ligero ? 'modelos/casa-movil.glb?v=1' : 'modelos/casa.glb?v=1',
       (gltf) => {
@@ -483,6 +490,8 @@ function iniciar() {
           }
         });
         escena.add(casa);
+        cajaCasa = new THREE.Box3().setFromObject(casa);
+        encuadre = null;
         // Sombras de contacto horneadas en Blender (rincones, bajo la losa y los techos): solo tocan la luz ambiente
         new THREE.TextureLoader().load('modelos/casa-ao.webp?v=1', (ao) => {
           ao.flipY = false;
@@ -499,7 +508,7 @@ function iniciar() {
       (e) => {
         if (carga && e.total) carga.style.setProperty('--avance', (e.loaded / e.total).toFixed(3));
       },
-      () => seccion.classList.remove('con-3d') // sin casa, la lista de pasos
+      () => (intento < 2 ? setTimeout(() => cargarCasa(intento + 1), 1500) : seccion.classList.remove('con-3d')) // sin casa, la lista de pasos
     );
   }
 
@@ -539,13 +548,52 @@ function iniciar() {
   const tamaño = { w: 0, h: 0 };
   const anchoChip = [];
 
+  // Celular: dónde termina el texto del arranque (la casa va en el hueco de abajo, nunca encima de los botones)
+  let abajoTexto = 0;
+  let encuadre = null; // { k, dx, dy }: zoom y corrimiento del arranque en el celular
+  const medirTexto = () => {
+    abajoTexto = pasos[0] ? pasos[0].offsetTop + pasos[0].offsetHeight : 0;
+    encuadre = null;
+    pedir();
+  };
+  if (pasos[0] && 'ResizeObserver' in window) new ResizeObserver(medirTexto).observe(pasos[0]);
+  document.fonts?.ready.then(medirTexto);
+
+  const esquina = new THREE.Vector3();
+  function calcularEncuadre() {
+    const w = tamaño.w, h = tamaño.h;
+    const t = toma(0);
+    cam.fov = t.fov * (1 + (1 - cam.aspect) * 0.55);
+    t.pos.sub(t.mira).multiplyScalar(1.3).add(t.mira);
+    cam.position.copy(t.pos);
+    cam.lookAt(t.mira);
+    cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      esquina.set(i & 1 ? cajaCasa.max.x : cajaCasa.min.x, i & 2 ? cajaCasa.max.y : cajaCasa.min.y, i & 4 ? cajaCasa.max.z : cajaCasa.min.z).project(cam);
+      const x = (esquina.x * 0.5 + 0.5) * w, y = (-esquina.y * 0.5 + 0.5) * h;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    // la caja es más grande que la casa (esquinas al aire): se le da un poco más de lo que cabe
+    const arriba = abajoTexto + 22, abajo = h - 16;
+    const espacio = Math.max(120, abajo - arriba);
+    const k = Math.max(0.35, Math.min(1.05, (espacio * 1.12) / (y1 - y0), (w * 1.0) / (x1 - x0)));
+    const cx = w / 2 + ((x0 + x1) / 2 - w / 2) * k, cy = h / 2 + ((y0 + y1) / 2 - h / 2) * k;
+    // pegada al texto si sobra espacio (no flotando a media pantalla), y un poco a la derecha (la caja tiene aire a la derecha)
+    const centro = arriba + Math.min(espacio, (y1 - y0) * k * 0.95) / 2;
+    encuadre = { k, dx: cx - w / 2 - 0.025 * w, dy: cy - centro };
+  }
+
   function medir(forzar) {
     const w = lienzo.clientWidth, h = lienzo.clientHeight;
     if (!forzar && w === tamaño.w && h === tamaño.h) return;
     tamaño.w = w;
     tamaño.h = h;
+    encuadre = null;
     anchoChip.length = 0;
-    render.setPixelRatio(Math.max(0.75, Math.min(devicePixelRatio, TOPE_PR) * escalaPR));
+    render.setPixelRatio(Math.max(Math.min(PISO_PR, devicePixelRatio), Math.min(devicePixelRatio, TOPE_PR) * escalaPR));
     render.setSize(w, h, false);
     // el reflejo, a baja resolución (va borroso de todas formas)
     const pr = render.getPixelRatio() * (nivel === 2 ? 0.45 : 0.35);
@@ -558,13 +606,19 @@ function iniciar() {
   let lento = 0; // segundos seguidos por debajo
   let escalon = 0;
   let cada = 1000 / 61; // no dibuja más seguido que esto (60 por segundo; 30 en el último escalón)
+  const recientes = [];
   function regular(ms, dt) {
     if (ms > 120) return; // un tirón suelto (cambio de pestaña, carga): no cuenta
+    recientes.push(ms);
+    if (recientes.length > 60) recientes.shift();
     promedio += (ms - promedio) * 0.05;
     lento = promedio > 1000 / 45 ? lento + dt : 0;
     if (lento < 1.5 || escalon >= 4) return;
     lento = 0;
     promedio = 16.7;
+    // 30 cuadros parejos = el teléfono está en bajo consumo (iOS lo topa así): se dibuja a 30 sin perder nitidez
+    const a30 = recientes.filter((v) => v > 29 && v < 38).length;
+    if (recientes.length >= 40 && a30 / recientes.length > 0.8) { cada = 1000 / 31; return; }
     escalon++;
     seccion.dataset.escalon = escalon;
     if (escalon <= 2) { escalaPR *= 0.75; medir(true); } // menos resolución (no baja de 0.75×)
@@ -607,16 +661,23 @@ function iniciar() {
     // En pantallas verticales: más apertura y la cámara más lejos, para que quepa la casa
     const movil = cam.aspect < 1;
     cam.fov = t.fov * (movil ? 1 + (1 - cam.aspect) * 0.55 : 1);
-    if (movil) t.pos.sub(t.mira).multiplyScalar(1.3).add(t.mira);
+    let inicio = 0;
+    if (movil) {
+      inicio = opacidadTramo(0, p);
+      if (!encuadre && cajaCasa) calcularEncuadre();
+      // al arrancar, la casa se acerca o se aleja para caber debajo del texto
+      const zoom = encuadre ? 1 + (1 / encuadre.k - 1) * inicio : 1;
+      t.pos.sub(t.mira).multiplyScalar(1.3 * zoom).add(t.mira);
+    }
     // La casa se corre para no quedar debajo del texto: a la derecha en pantallas anchas (texto a la izquierda);
     // en el celular, abajo del título al empezar y arriba de la tarjeta en los pasos
     let corrX = 0;
     let corrY = 0;
     if (cam.aspect > 1.15) corrX = -0.23 * tamaño.w;
     if (movil) {
-      const inicio = opacidadTramo(0, p);
-      corrY = (-0.12 * inicio + 0.13 * (1 - inicio)) * tamaño.h;
-      corrX = -0.1 * inicio * tamaño.w;
+      const ini = encuadre || { dx: 0, dy: -0.12 * tamaño.h };
+      corrY = ini.dy * inicio + 0.13 * (1 - inicio) * tamaño.h;
+      corrX = ini.dx * inicio;
     }
     if (corrX || corrY) cam.setViewOffset(tamaño.w, tamaño.h, corrX, corrY, tamaño.w, tamaño.h);
     else cam.clearViewOffset();
@@ -690,6 +751,13 @@ function iniciar() {
     e.preventDefault();
     perdido = true;
     seccion.classList.remove('con-3d');
+  });
+  lienzo.addEventListener('webglcontextrestored', () => {
+    perdido = false;
+    seccion.classList.add('con-3d');
+    render.shadowMap.needsUpdate = true;
+    medir(true);
+    pedir();
   });
 
   addEventListener('scroll', () => { leerScroll(); pedir(); }, { passive: true });

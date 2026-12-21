@@ -9,7 +9,9 @@
   z hacia el frente; la casa mide 1.54 de ancho (1 unidad ≈ 10 m) y su frente mira a +z.
   Las cámaras BloK son modelos sencillos hechos aquí (cuerpo blanco, cara negra, antenas), sin marca.
   Los que llegan (2026-12-21) son de Quaternius, licencia CC0 (dominio público, sacados de poly.pizza):
-    modelos/carro.glb   — «Car» (poly.pizza/m/unqqkULtRU): entra a la cochera; las ruedas giran con lo que avanza.
+    modelos/hilux.glb   — Toyota Hilux (Meshy, del usuario, 2026-12-21): entra a la cochera. Reducida en Blender de 1.18 M a
+                          30 mil triángulos, con la oclusión (sombras de contacto) horneada en el color; viene en una sola
+                          pieza (las ruedas no giran). En su archivo el frente mira a −x y mide 1.904 de largo.
     modelos/persona.glb — «Man» (poly.pizza/m/HMnuH5geEG), con sus animaciones de caminar y de pie: es Carlos
                           (sube las gradas hasta la puerta) y, con ropa oscura, el extraño que llega de noche.
 
@@ -382,24 +384,21 @@ function iniciar() {
   }
 
   function cargarActores() {
-    cargador.load('modelos/carro.glb?v=1', (gltf) => {
+    cargador.load('modelos/hilux.glb?v=1', (gltf) => {
       const modelo = gltf.scene;
-      modelo.scale.setScalar(0.42 / 3.31); // el carro mide 3.31 de largo en su archivo; aquí, 4.2 m
+      const escala = 0.5 / 1.904; // 5 m de largo
+      modelo.scale.setScalar(escala);
+      modelo.rotation.y = Math.PI / 2; // el frente (−x en el archivo) hacia +z, como los demás
+      const caja = new THREE.Box3().setFromObject(modelo);
+      modelo.position.y = -caja.min.y; // las llantas en el piso
+      modelo.traverse((o) => { if (o.isMesh) o.castShadow = false; });
       const grupo = new THREE.Group();
       grupo.add(modelo);
-      const ruedas = [];
-      modelo.traverse((o) => {
-        if (!o.isMesh || !/Wheel/i.test(o.name)) return;
-        // en el archivo las ruedas giran desde el centro del carro: se centran en su eje
-        o.geometry.computeBoundingBox();
-        const centro = o.geometry.boundingBox.getCenter(new THREE.Vector3());
-        o.geometry.translate(-centro.x, -centro.y, -centro.z);
-        o.position.add(centro);
-        ruedas.push(o);
-      });
-      const sombra = manchaSombra(0.3, 0.55, 0.9);
+      const sombra = manchaSombra(0.3, 0.62, 0.95);
       escena.add(grupo, sombra);
-      actores.carro = { grupo, sombra, mats: materialesPropios(modelo), ruedas, radio: 0.219 * (0.42 / 3.31), antes: null };
+      const mats = materialesPropios(modelo);
+      mats.forEach((m) => { m.envMapIntensity = 1.3; }); // pintura blanca: que agarre algo del cielo
+      actores.carro = { grupo, sombra, mats, antes: null, cabeza: 0.23 };
       pedir();
     });
     cargador.load('modelos/persona.glb?v=1', (gltf) => {

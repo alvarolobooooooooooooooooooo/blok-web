@@ -638,7 +638,7 @@ function iniciar() {
       const hecho = hechos.pop();
       escalon--;
       seccion.dataset.escalon = escalon;
-      if (hecho === 'pr') { escalaPR /= 0.75; medir(true); }
+      if (hecho === 'pr') { escalaPR /= 0.8; medir(true); }
       else if (hecho === 'espejo') espejo.visible = true;
       else if (hecho === '30') cada = 1000 / 61;
       return;
@@ -652,9 +652,28 @@ function iniciar() {
     if (recientes.length >= 40 && a30 / recientes.length > 0.8) { cada = 1000 / 31; return; }
     escalon++;
     seccion.dataset.escalon = escalon;
-    if (escalon <= 2) { escalaPR *= 0.75; medir(true); hechos.push('pr'); } // menos resolución
-    else if (escalon === 3 && espejo.visible) { espejo.visible = false; hechos.push('espejo'); } // sin reflejo
-    else { cada = 1000 / 31; hechos.push('30'); } // a 30 cuadros, parejo
+    // Lo que se ve menos va primero; la nitidez es lo último (en un teléfono sencillo, al revés: ahí la resolución es lo que más cuesta)
+    const orden = nivel > 0 ? ['espejo', '30', 'pr', 'pr'] : ['pr', 'pr', 'espejo', '30'];
+    let hecho = orden[escalon - 1];
+    if (hecho === 'espejo' && !espejo.visible) hecho = cada > 20 ? 'pr' : '30';
+    if (hecho === 'espejo') espejo.visible = false; // sin reflejo
+    else if (hecho === '30') cada = 1000 / 31; // a 30 cuadros, parejo
+    else { escalaPR *= 0.8; medir(true); } // menos resolución
+    hechos.push(hecho);
+  }
+
+  /* ── Diagnóstico: blokhn.com/?diag muestra cuadros por segundo, resolución y lo que bajó el regulador ── */
+  const diag = /[?&]diag\b/.test(location.search) ? document.createElement('pre') : null;
+  if (diag) {
+    diag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.78);color:#2ed901;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre';
+    document.body.append(diag);
+  }
+  let diagT = 0;
+  function pintarDiag() {
+    if (!diag || performance.now() - diagT < 250) return;
+    diagT = performance.now();
+    const b = render.getDrawingBufferSize(new THREE.Vector2());
+    diag.textContent = `fps ${(1000 / promedio).toFixed(0)}  nivel ${nivel}  dpr ${devicePixelRatio}\npr ${render.getPixelRatio().toFixed(2)}  (${b.x}×${b.y})\nescalón ${escalon}  ${hechos.join(' › ') || '—'}  subidas ${subidas}\nreflejo ${espejo.visible ? 'sí' : 'no'}  tope ${cada > 20 ? 30 : 60}\ngpu ${gpu.slice(0, 40)}`;
   }
 
   /* ── Bucle (solo mientras la sección está a la vista) ── */
@@ -763,6 +782,7 @@ function iniciar() {
     puntos.forEach((el, i) => el.classList.toggle('activo', i === actual));
 
     render.render(escena, cam);
+    pintarDiag();
     // Sigue mientras haya algo moviéndose (el suavizado, el giro, los conos que barren)
     pedir();
   }

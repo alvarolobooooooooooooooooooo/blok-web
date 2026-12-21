@@ -21,7 +21,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fuentes/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=32">
+<link rel="stylesheet" href="estilos.css?v=36">
+<link rel="preload" href="modelos/casa.glb?v=1" as="fetch" crossorigin media="(min-width: 980px) and (pointer: fine)">
+<link rel="preload" href="modelos/casa-movil.glb?v=1" as="fetch" crossorigin media="(max-width: 979.98px), (pointer: coarse)">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -60,33 +62,59 @@
 
 <main id="inicio">
 
-  <!-- ══ HÉROE ══ -->
-  <section class="heroe" aria-labelledby="titular">
-    <div class="envoltura">
-      <div>
-        <h1 class="titular" id="titular" data-escribe>Una cámara que conoce <span class="esp" data-degradado="#c4f3b6 #2ed901">a tu familia.</span></h1>
-        <p class="bajada revela" style="--retraso:.9s">Cuando llegan los tuyos, no pasa nada. Si llega alguien que no conoce, suena la sirena y te avisa al celular, estés donde estés.</p>
-        <div class="acciones revela" style="--retraso:1.05s">
-          <a class="boton boton--verde boton--vidrio" href="#pedir" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
-          <a class="enlace" href="#como-funciona">Mira cómo funciona<svg class="ic"><use href="#i-flecha"/></svg></a>
+  <!-- ══ HÉROE: TU CASA EN 3D (casa3d.js, 2026-12-21: «que sea lo primero en la página, como el banner»): al bajar, la cámara vuela a cada cámara BloK — cochera, entrada y la esquina alta de noche —
+       y termina con las tres. Modelo: la casa de Meshy reducida en Blender (modelos/casa.glb, 2.7 MB). Sin WebGL queda la lista de pasos ══ -->
+  <section class="casa3d" id="tu-casa" aria-labelledby="titular">
+    <div class="casa3d-pista">
+      <div class="casa3d-fijo">
+        <canvas class="casa3d-lienzo" aria-hidden="true"></canvas>
+        <div class="casa3d-carga" aria-hidden="true"><span></span></div>
+        <div class="casa3d-chips" aria-hidden="true">
+          <div class="casa3d-chip">
+            <span class="noti-icono"><svg class="ic"><use href="#i-logo"/></svg></span>
+            <span class="noti-cuerpo"><span class="noti-fila"><b class="noti-titulo">Un carro en la cochera</b><span class="noti-hora">ahora</span></span><span class="noti-texto">No es una persona. La sirena no suena.</span></span>
+          </div>
+          <div class="casa3d-chip casa3d-chip--verde">
+            <span class="noti-icono"><svg class="ic"><use href="#i-logo"/></svg></span>
+            <span class="noti-cuerpo"><span class="noti-fila"><b class="noti-titulo">Carlos está en casa</b><span class="noti-hora">ahora</span></span><span class="noti-texto">Llegó por la entrada. La sirena no suena.</span></span>
+          </div>
+          <div class="casa3d-chip casa3d-chip--rojo">
+            <span class="noti-icono"><svg class="ic"><use href="#i-logo"/></svg></span>
+            <span class="noti-cuerpo"><span class="noti-fila"><b class="noti-titulo">Persona desconocida</b><span class="noti-hora">ahora</span></span><span class="noti-texto">En el frente de tu casa. Sonando la sirena.</span></span>
+          </div>
         </div>
-      </div>
-
-      <!-- el video del banner (vertical, 38 s: «Cuidar a tu familia no debería ser un lujo» — qué es BloK): al entrar suena
-           (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga. Va en una pantalla vertical clara
-           (el mismo material del teléfono) con la luz de marca, inclinada en 3D mirando al título -->
-      <div class="escena revela" id="escena" style="--retraso:.45s">
-        <figure class="pantalla-video vertical" id="video-heroe">
-          <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
-          <video id="video-blok" muted playsinline loop preload="auto" controls poster="video/blok-banner-portada.webp?v=1" width="1080" height="1920"
-            aria-label="Video de BloK: cuidar a tu familia no debería ser un lujo. Todos tenemos derecho a sentirnos seguros en nuestra casa, pero una cámara profesional que reconoce caras cuesta más de 40,000 lempiras. Con BloK no necesitas comprar nada: te prestamos las cámaras y te las instalamos, y desde tu celular eliges qué parte de tu casa cuida. Si pasa tu mascota o un carro, no pasa nada; reconoce a tu familia, y si hay algún extraño suena la alarma y te avisa al celular. Si algo falla, lo arreglamos gratis. Desde 599 lempiras al mes.">
-            <source src="video/blok-banner-720.mp4?v=2" type="video/mp4" media="(max-width: 979.98px)">
-            <source src="video/blok-banner-1080.mp4?v=2" type="video/mp4">
-          </video>
-          <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
-            <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
-          </button>
-        </figure>
+        <div class="envoltura casa3d-capas">
+          <div class="casa3d-paso casa3d-paso--inicio">
+            <h1 class="titular" id="titular" data-escribe>Una cámara que conoce <span class="esp" data-degradado="#c4f3b6 #2ed901">a tu familia.</span></h1>
+            <p class="bajada">Cuando llegan los tuyos, no pasa nada. Si llega alguien que no conoce, suena la sirena y te avisa al celular, estés donde estés.</p>
+            <div class="acciones">
+              <a class="boton boton--verde boton--vidrio" href="#pedir" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+              <a class="enlace" href="#que-es">Mira el video<svg class="ic"><use href="#i-flecha"/></svg></a>
+            </div>
+            <p class="casa3d-baja" aria-hidden="true"><svg class="ic"><use href="#i-abajo"/></svg>Baja y mira dónde va cada cámara</p>
+          </div>
+          <div class="casa3d-paso">
+            <span class="casa3d-num">01 · Cochera</span>
+            <h3>Ve el carro y no suena.</h3>
+            <p>Si llega un carro o pasa tu mascota, no pasa nada. Solo te avisa si llega alguien que no conoce.</p>
+          </div>
+          <div class="casa3d-paso">
+            <span class="casa3d-num">02 · Entrada</span>
+            <h3>Reconoce a tu familia.</h3>
+            <p>Cuando llegan los tuyos, la sirena no suena y te avisa quién llegó.</p>
+          </div>
+          <div class="casa3d-paso">
+            <span class="casa3d-num">03 · Todo el frente</span>
+            <h3>De noche también ve.</h3>
+            <p>Cuando oscurece cambia sola a blanco y negro. Si llega un extraño, suena la sirena y te avisa al celular.</p>
+          </div>
+          <div class="casa3d-paso casa3d-paso--final">
+            <h3 class="casa3d-final">3 cámaras, <span class="esp">toda tu casa.</span></h3>
+            <p>L&nbsp;1,799 al mes, con la instalación incluida.</p>
+            <a class="boton boton--verde" href="#tarjetas-planes">Ver los planes<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+          </div>
+        </div>
+        <ol class="casa3d-puntos" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
       </div>
     </div>
   </section>
@@ -100,6 +128,38 @@
         <li class="revela" style="--retraso:.16s"><span class="cifra"><span data-cuenta="1">1</span><small>toque</small></span><p>para llamar a la caseta o al 911</p></li>
         <li class="revela" style="--retraso:.24s"><span class="cifra" data-cuenta="30">30</span><p>últimos eventos guardados: quién llegó y a qué hora</p></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ══ QUÉ ES BLOK: el video de la modelo (vertical, 38 s), el que antes iba en el banner ══ -->
+  <section class="heroe heroe--video" id="que-es" aria-labelledby="t-video">
+    <div class="envoltura">
+      <div>
+        <p class="antetitulo">Qué es BloK</p>
+        <h2 class="titulo-seccion" id="t-video" data-escribe>Cuidar a tu familia <span class="esp">no debería ser un lujo.</span></h2>
+        <p class="bajada revela">Te prestamos las cámaras y te las instalamos. Desde tu celular eliges qué parte de tu casa cuida, y si algo falla, lo arreglamos gratis.</p>
+        <div class="acciones revela" style="--retraso:.1s">
+          <a class="boton boton--verde boton--vidrio" href="#pedir" data-pedir>Quiero BloK<span class="circulo"><svg class="ic"><use href="#i-flecha"/></svg></span></a>
+          <a class="enlace" href="#como-funciona">Cómo funciona<svg class="ic"><use href="#i-flecha"/></svg></a>
+        </div>
+      </div>
+
+      <!-- el video de la modelo (vertical, 38 s: «Cuidar a tu familia no debería ser un lujo» — qué es BloK): al verse suena
+           (si el navegador lo bloquea, al primer toque); «Quitar el sonido» lo apaga. Va en una pantalla vertical clara
+           (el mismo material del teléfono) con la luz de marca, inclinada en 3D mirando al título -->
+      <div class="escena revela" id="escena" style="--retraso:.45s">
+        <figure class="pantalla-video vertical" id="video-heroe">
+          <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
+          <video id="video-blok" muted playsinline loop preload="metadata" controls poster="video/blok-banner-portada.webp?v=1" width="1080" height="1920"
+            aria-label="Video de BloK: cuidar a tu familia no debería ser un lujo. Todos tenemos derecho a sentirnos seguros en nuestra casa, pero una cámara profesional que reconoce caras cuesta más de 40,000 lempiras. Con BloK no necesitas comprar nada: te prestamos las cámaras y te las instalamos, y desde tu celular eliges qué parte de tu casa cuida. Si pasa tu mascota o un carro, no pasa nada; reconoce a tu familia, y si hay algún extraño suena la alarma y te avisa al celular. Si algo falla, lo arreglamos gratis. Desde 599 lempiras al mes.">
+            <source src="video/blok-banner-720.mp4?v=2" type="video/mp4" media="(max-width: 979.98px)">
+            <source src="video/blok-banner-1080.mp4?v=2" type="video/mp4">
+          </video>
+          <button class="escuchar" id="escuchar" type="button" aria-pressed="false" hidden>
+            <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
+          </button>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -129,24 +189,6 @@
         </li>
       </ol>
 
-      <!-- el video de cómo funciona (45 s): el primer explicativo. Funciona igual que el del banner: arranca solo al verse, con
-           sonido (o al primer toque) y con su botón «Quitar el sonido»; al empezar este, el del banner se para -->
-      <figure class="video-funciona revela">
-        <figcaption class="video-funciona-titulo">Míralo funcionar, <span class="esp">en 45 segundos.</span></figcaption>
-        <div class="caja-video">
-          <span class="luz-video luz-video--brillo" aria-hidden="true"><span class="luz-giro"></span></span><span class="luz-video" aria-hidden="true"><span class="luz-giro"></span></span>
-          <div class="marco-video">
-            <video id="video-funciona" muted playsinline loop preload="metadata" controls poster="video/blok-funciona-portada.webp?v=3" width="1280" height="720"
-              aria-label="Video de cómo funciona BloK: agregas a tu familia y la cámara la reconoce; si llega alguien que no conoce, suena la sirena y te avisa al celular. Si pasa tu perro o un carro, no suena.">
-              <source src="video/blok-funciona-720.mp4?v=3" type="video/mp4" media="(max-width: 979.98px)">
-              <source src="video/blok-funciona-1080.mp4?v=3" type="video/mp4">
-            </video>
-            <button class="escuchar" id="escuchar-2" type="button" aria-pressed="false" hidden>
-              <span class="circulo"><svg class="ic"><use href="#i-sonido"/></svg></span><span class="escuchar-texto">Escuchar</span>
-            </button>
-          </div>
-        </div>
-      </figure>
     </div>
   </section>
 
@@ -442,6 +484,8 @@
 </main>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="landing.js?v=25" defer></script>
+<script src="landing.js?v=26" defer></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<script type="module" src="casa3d.js?v=14"></script>
 </body>
 </html>

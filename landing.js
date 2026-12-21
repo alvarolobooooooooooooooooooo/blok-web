@@ -78,7 +78,7 @@
       x.v.muted = true;
       x.v.loop = true;
       if (x.v.ended || (x.v.duration && x.v.currentTime >= x.v.duration - 0.05)) x.v.currentTime = 0;
-      const seVe = x.visible || (x === videos[0] && window.scrollY < 40);   // el banner al abrir cuenta como visible (celular corto)
+      const seVe = x.visible || false;   // el banner al abrir cuenta como visible (celular corto)
       if (!quieto && x === activo && seVe) x.v.play().catch(() => {});
       else if (!x.v.paused) x.v.pause();
       pintarTodos();
@@ -130,8 +130,8 @@
       // --retraso + .55 s), así el gancho empieza a la vista; si el visitante bajó antes, arranca cuando vuelva
       const escenaRevela = $('#escena.revela');
       const ENCENDIDO = escenaRevela ? (parseFloat(getComputedStyle(escenaRevela).getPropertyValue('--retraso')) || 0) * 1000 + 550 : 0;
-      let bannerListo = ENCENDIDO === 0, bannerVisible = true;
-      const arrancarBanner = () => { bannerListo = true; if (bannerVisible || window.scrollY < 40) empezar(videos[0]); };   // como antes: al abrir arranca aunque en un celular corto quede medio abajo
+      let bannerListo = ENCENDIDO === 0, bannerVisible = false;   // (2026-12-21) el video ya no va en el banner: arranca solo cuando se ve
+      const arrancarBanner = () => { bannerListo = true; if (bannerVisible) empezar(videos[0]); };
       if (bannerListo) arrancarBanner(); else setTimeout(arrancarBanner, ENCENDIDO);
       new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {
@@ -158,7 +158,7 @@
          debe correr está quieto, sigue; si se trabó (no avanza en 4.5 s), se le da un empujón. Si al volver el navegador no
          deja el sonido sin un toque, sigue en silencio desde donde iba y el próximo toque le devuelve el sonido ahí mismo. */
       const debeCorrer = (x) => x.empezo && x === activo && document.visibilityState === 'visible' &&
-        (x.visible || (x === videos[0] && window.scrollY < 40) || !x.v.muted);   // con sonido sigue aunque se baje (como siempre)
+        (x.visible || false || !x.v.muted);   // con sonido sigue aunque se baje (como siempre)
       const seguir = (x) => {
         if (!debeCorrer(x)) { x.trabado = 0; return; }
         if (x.v.paused) {

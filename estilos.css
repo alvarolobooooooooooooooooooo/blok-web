@@ -606,3 +606,107 @@ section[id], #app, #tarjetas-planes { scroll-margin-top: 96px; }   /* «Quiero B
   .js .escena.revela .pantalla-video video, .js .escena.revela .luz-video { opacity: 1; transition: none; }
   .js .escena.revela .luz-video--brillo { opacity: .85; }
 }
+
+/* ── Tu casa en 3D (#tu-casa, casa3d.js) ──
+   Sin WebGL (sin .con-3d) es una lista de pasos normal. Con WebGL la sección mide 620 vh y lo de adentro se queda fijo
+   (sticky) mientras el scroll mueve la cámara; casa3d.js pone --o (opacidad) y --y (subida) a cada texto y chip,
+   y --noche (0..1) a .casa3d-fijo */
+.casa3d { position: relative; }
+.casa3d-paso { margin: 0 auto var(--e-8); width: min(var(--ancho), 100% - 2 * var(--e-4)); }
+.casa3d .envoltura.casa3d-capas { padding-block: var(--e-16); }
+.casa3d-lienzo, .casa3d-chips, .casa3d-puntos, .casa3d-carga { display: none; }
+.casa3d-num { display: inline-block; font-size: var(--t-14); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); margin-bottom: var(--e-3); }
+.casa3d-paso h3 { font-size: clamp(var(--t-24), 3.2vw, var(--t-40)); font-weight: 500; letter-spacing: -.03em; line-height: 1.08; margin: 0 0 var(--e-3); }
+.casa3d-paso p { margin: 0; color: var(--tinta-2); font-size: var(--t-16); line-height: 1.5; }
+.casa3d .esp { font-family: var(--especial); font-style: italic; font-weight: 400; letter-spacing: -.01em; color: var(--verde); text-shadow: 0 0 18px rgba(46, 217, 1, .35); }
+.casa3d-final { font-size: clamp(var(--t-32), 4.4vw, var(--t-56)) !important; }
+.casa3d-paso--final .boton { margin-top: var(--e-6); }
+
+.casa3d.con-3d .casa3d-pista { height: 620vh; position: relative; }
+.casa3d.con-3d .casa3d-fijo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(60% 55% at 62% 58%, rgba(46, 217, 1, calc(.07 * (1 - var(--noche, 0)))), transparent 70%),
+              radial-gradient(70% 60% at 60% 62%, rgba(70, 100, 255, calc(.12 * var(--noche, 0))), transparent 70%), var(--fondo); }
+.casa3d.con-3d .casa3d-lienzo { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--sale); }
+.casa3d.con-3d .listo .casa3d-lienzo { opacity: 1; }
+.casa3d.con-3d .casa3d-capas { position: relative; height: 100%; padding: 0; pointer-events: none; }
+.casa3d.con-3d .casa3d-paso { position: absolute; left: 0; top: 50%; margin: 0; width: min(420px, 100%);
+  opacity: var(--o, 0); transform: translateY(calc(-50% + var(--y, 18px))); will-change: opacity, transform; }
+.casa3d.con-3d .casa3d-paso[data-activo] { pointer-events: auto; }
+.casa3d.con-3d .casa3d-paso:not(.casa3d-paso--inicio):not(.casa3d-paso--final) { padding: var(--e-6); border-radius: var(--c-24);
+  background: linear-gradient(150deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 60%), rgba(10, 10, 10, .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .4), 0 20px 50px rgba(0, 0, 0, .45); }
+.casa3d.con-3d .casa3d-paso--inicio { width: min(560px, 100%); }
+
+/* la casa es el banner (2026-12-21): el titular de siempre va en el primer paso, con el mismo «a tu familia.» del héroe viejo */
+.casa3d .titular { margin: 0 0 var(--e-6); font-size: clamp(var(--t-40), 5.6vw, var(--t-72)); }
+.casa3d .titular .esp { font-size: 1.12em; line-height: .91; white-space: nowrap; text-shadow: 0 0 28px rgba(46, 217, 1, .18); }
+.casa3d .bajada { max-width: 36ch; margin: 0 0 var(--e-8); font-size: var(--t-20); line-height: 1.45; color: var(--sobre-negro-2); }
+.casa3d .enlace { color: var(--sobre-negro); }
+.casa3d-baja { display: none; }
+.casa3d.con-3d .casa3d-baja { display: inline-flex; align-items: center; gap: var(--e-2); margin: var(--e-12) 0 0; font-size: var(--t-14); color: var(--sobre-negro-2); }
+.casa3d-baja .ic { width: 18px; height: 18px; animation: casa3d-baja 1.8s var(--sale) infinite; }
+@keyframes casa3d-baja { 50% { transform: translateY(4px); } }
+/* el video de la modelo, ahora en su propia sección (mismo material y luz que cuando iba en el banner) */
+.heroe--video { padding: var(--e-24) 0; }
+@media (min-width: 980px) { .heroe--video { padding: var(--e-32, 128px) 0; } }
+.heroe--video .titulo-seccion { margin-bottom: var(--e-6); }
+
+/* teléfono sencillo (casa3d.js, nivel 0): el vidrio de las tarjetas y avisos se vuelve sólido, sin desenfoque que recalcular
+   en cada cuadro sobre la casa que se mueve */
+.casa3d--sencillo .casa3d-paso, .casa3d--sencillo .casa3d-chip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.casa3d--sencillo.con-3d .casa3d-paso:not(.casa3d-paso--inicio):not(.casa3d-paso--final) { background: rgba(16, 16, 16, .92); }
+.casa3d--sencillo .casa3d-chip { background: rgba(40, 40, 42, .94); }
+
+/* carga: una línea verde que se llena */
+.casa3d.con-3d .casa3d-carga { display: block; position: absolute; left: 50%; top: 50%; width: 160px; height: 2px; margin-left: -80px; border-radius: 2px;
+  background: rgba(255, 255, 255, .1); overflow: hidden; transition: opacity .5s; }
+.casa3d.con-3d .casa3d-carga span { display: block; height: 100%; width: calc(var(--avance, 0) * 100%); background: var(--verde); box-shadow: 0 0 12px var(--verde); transition: width .2s; }
+.casa3d.con-3d .listo .casa3d-carga { opacity: 0; }
+
+/* chips de lo que pasa (como los avisos de la app), pegados a un punto de la casa */
+.casa3d.con-3d .casa3d-chips { display: block; position: absolute; inset: 0; pointer-events: none; }
+/* notificaciones estilo iPhone, de vidrio líquido (usuario, 2026-12-21): ícono de la app, título, hora y texto; vidrio casi
+   neutro con la orilla que brilla arriba a la izquierda, como el botón «Quiero BloK». Entran cayendo un poquito, como en iOS */
+.casa3d-chip { position: absolute; left: 0; top: 0; width: 330px; display: flex; align-items: center; gap: 11px; padding: 11px 14px 11px 11px;
+  border-radius: 24px; color: #fff; font-family: var(--letra); opacity: var(--o, 0); scale: calc(.9 + .1 * var(--o, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .06) 60%, rgba(255, 255, 255, .09) 100%), rgba(28, 28, 30, .38);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .65), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .22),
+    0 14px 40px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .25); }
+.noti-icono { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; color: var(--verde);
+  background: linear-gradient(160deg, #222 0%, #050505 100%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+.noti-icono .ic { width: 22px; height: 22px; }
+.noti-cuerpo { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.noti-fila { display: flex; align-items: baseline; gap: 8px; }
+.noti-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.noti-hora { flex: none; font-size: 13px; color: rgba(255, 255, 255, .55); }
+.noti-texto { font-size: 14px; line-height: 1.3; color: rgba(255, 255, 255, .86); letter-spacing: -.005em; }
+/* la del extraño: un punto rojo en el ícono y un halo que late, nada más */
+.casa3d-chip--rojo .noti-icono::after { content: ""; position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%;
+  background: #ff3b30; box-shadow: 0 0 0 2px rgba(28, 28, 30, .9), 0 0 10px rgba(255, 59, 48, .8); }
+.casa3d-chip--rojo { animation: casa3d-alerta 1.2s ease-in-out infinite; }
+@keyframes casa3d-alerta { 50% { box-shadow: inset 0 0 0 1px rgba(255, 120, 110, .35), inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .65), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .22),
+  0 14px 40px rgba(0, 0, 0, .45), 0 0 36px rgba(255, 59, 48, .45); } }
+
+/* puntos de avance (a la derecha) */
+.casa3d.con-3d .casa3d-puntos { display: flex; flex-direction: column; gap: 10px; position: absolute; right: var(--e-6); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; pointer-events: auto; }
+.casa3d-puntos li { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .25); cursor: pointer; transition: background .3s, transform .3s var(--rebote), box-shadow .3s; }
+.casa3d-puntos li.activo { background: var(--verde); transform: scale(1.35); box-shadow: 0 0 10px var(--verde); }
+
+@media (max-width: 979.98px) {
+  .casa3d.con-3d .casa3d-pista { height: 560vh; }
+  /* en el celular el texto va abajo (el título, arriba) y la casa ocupa el centro */
+  .casa3d.con-3d .casa3d-paso { top: auto; bottom: calc(var(--e-6) + env(safe-area-inset-bottom)); left: 0; right: 0; width: auto; transform: translateY(var(--y, 18px)); }
+  .casa3d.con-3d .casa3d-paso--inicio { top: 96px; bottom: auto; }
+  .casa3d .bajada { font-size: var(--t-16); margin-bottom: var(--e-6); }
+  .casa3d.con-3d .casa3d-baja { display: none; }
+  .casa3d.con-3d .casa3d-paso--final { padding: var(--e-6); border-radius: var(--c-24); background: rgba(10, 10, 10, .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .casa3d.con-3d .casa3d-paso h3 { font-size: var(--t-24); }
+  .casa3d-chip { width: 268px; gap: 9px; padding: 9px 12px 9px 9px; border-radius: 20px; }
+  .noti-icono { width: 32px; height: 32px; border-radius: 8px; }
+  .noti-icono .ic { width: 19px; height: 19px; }
+  .noti-titulo { font-size: 13.5px; } .noti-hora { font-size: 12px; } .noti-texto { font-size: 12.5px; }
+  .casa3d.con-3d .casa3d-puntos { right: 10px; top: 96px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .casa3d-chip--rojo, .casa3d-baja .ic { animation: none; } }

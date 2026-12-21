@@ -21,7 +21,8 @@
 
   Fluido en cualquier teléfono (2026-12-21): tres niveles según el aparato y un regulador que mide los cuadros.
     2 · computadora: casa de 300 mil triángulos, reflejo, sombras suaves, hasta 1.5× de resolución.
-    1 · celular: modelos/casa-movil.glb (110 mil triángulos, texturas a la mitad, 1 MB), reflejo más chico, hasta 1.5×.
+    1 · celular: iPhone con la casa completa a 3×; Android con modelos/casa-movil.glb (110 mil triángulos, texturas a la
+        mitad, 1 MB) a 2×; reflejo más chico.
     0 · celular sencillo (≤ 4 núcleos, ≤ 3 GB de memoria o una tarjeta gráfica vieja): sin reflejo ni sombra de noche, 1×.
   Si aun así no da (< 45 cuadros por segundo un buen rato), baja sola la resolución, luego apaga el reflejo y al final
   dibuja a 30 cuadros. Nunca se dibuja a más de 60 (las pantallas de 120 Hz gastarían el doble de batería).
@@ -114,7 +115,7 @@ function iniciar() {
   }
   seccion.classList.toggle('casa3d--sencillo', nivel === 0);
   seccion.dataset.nivel = nivel; // (para revisar en el inspector)
-  const TOPE_PR = [1, apple && ligero ? 2 : 1.5, 1.5][nivel];
+  const TOPE_PR = [1, apple && ligero ? 3 : 2, 2][nivel]; // iPhone a su resolución real (3×); Android bueno a 2× // computadora: a la resolución real de la pantalla Retina (a 1.5× se veía pixeleado)
   const PISO_PR = nivel > 0 ? 1 : 0.75; // más abajo se ve en cuadritos
   let escalaPR = 1; // la baja el regulador si no da
 
@@ -477,10 +478,11 @@ function iniciar() {
   const cargador = new GLTFLoader().setDRACOLoader(draco);
   let casa = null;
   let cajaCasa = null;
+  let casaLista = 0; // cuándo terminó de cargar la casa (el regulador espera un rato)
   let matsCasa = [];
   function cargarCasa(intento = 0) {
     cargador.load(
-      ligero ? 'modelos/casa-movil.glb?v=1' : 'modelos/casa.glb?v=1',
+      ligero && !(apple && nivel > 0) ? 'modelos/casa-movil.glb?v=1' : 'modelos/casa.glb?v=1', // el iPhone aguanta la casa completa (texturas enteras)
       (gltf) => {
         casa = gltf.scene;
         casa.traverse((o) => {
@@ -499,6 +501,7 @@ function iniciar() {
         });
         escena.add(casa);
         cajaCasa = new THREE.Box3().setFromObject(casa);
+        casaLista = performance.now();
         encuadre = null;
         // Sombras de contacto horneadas en Blender (rincones, bajo la losa y los techos): solo tocan la luz ambiente
         new THREE.TextureLoader().load('modelos/casa-ao.webp?v=1', (ao) => {
@@ -617,6 +620,8 @@ function iniciar() {
   const recientes = [];
   function regular(ms, dt) {
     if (ms > 120) return; // un tirón suelto (cambio de pestaña, carga): no cuenta
+    // mientras carga (sombras, texturas a la tarjeta, la camioneta y la gente) todo aparato se traba: no se juzga hasta 4 s después
+    if (!casaLista || performance.now() - casaLista < 4000) return;
     recientes.push(ms);
     if (recientes.length > 60) recientes.shift();
     promedio += (ms - promedio) * 0.05;

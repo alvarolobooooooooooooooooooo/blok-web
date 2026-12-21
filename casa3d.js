@@ -652,8 +652,11 @@ function iniciar() {
     if (recientes.length >= 40 && a30 / recientes.length > 0.8) { cada = 1000 / 31; return; }
     escalon++;
     seccion.dataset.escalon = escalon;
-    // Lo que se ve menos va primero; la nitidez es lo último (en un teléfono sencillo, al revés: ahí la resolución es lo que más cuesta)
-    const orden = nivel > 0 ? ['espejo', '30', 'pr', 'pr'] : ['pr', 'pr', 'espejo', '30'];
+    // Celular bueno y computadora: la calidad NO se baja nunca (lo pidió el usuario, 2026-12-21); si no da, solo se
+    // dibuja a 30 cuadros parejos. En un teléfono sencillo sí se baja (si no, se trabaría del todo).
+    if (nivel > 0 && cada < 20) { cada = 1000 / 31; hechos.push('30'); return; }
+    if (nivel > 0) { escalon--; seccion.dataset.escalon = escalon; return; }
+    const orden = ['pr', 'pr', 'espejo', '30'];
     let hecho = orden[escalon - 1];
     if (hecho === 'espejo' && !espejo.visible) hecho = cada > 20 ? 'pr' : '30';
     if (hecho === 'espejo') espejo.visible = false; // sin reflejo
